@@ -2195,6 +2195,18 @@ END";
                 });
             });
 
+            // Sıfır Riskli Sürüm Kontrolü (Antivirüs Dostu — sadece sürüm numarası döner)
+            app.MapGet("/api/app-version", () =>
+            {
+                return Results.Json(new
+                {
+                    version = "2.2.0",
+                    build = 220,
+                    downloadUrl = "https://biglineconnect.bigus.com.tr/B-Connect.exe",
+                    notes = "3 Ay Ücretsiz Sınırsız Kullanım, UAC Evet Tıklama, 250ms Akıllı Dar Hat Koruması ve Dinamik Destek Kanalları"
+                });
+            });
+
             foreach (var dlRoute in new[] { "/download", "/indir", "/b-connect.exe", "/b-connec.exe", "/bconnect.exe", "/BConnect.exe" })
             {
                 app.MapGet(dlRoute, async context =>
