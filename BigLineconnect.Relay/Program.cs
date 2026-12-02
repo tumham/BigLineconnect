@@ -1511,6 +1511,9 @@ END";
             public string Notes { get; set; } = "";
             public string OperatorName { get; set; } = "";
             public string PreferredOperator { get; set; } = "";
+            public int CustomerRating { get; set; } = 0;
+            public string CustomerFeedback { get; set; } = "";
+            public string RatedAt { get; set; } = "";
         }
         public class SupportCreateDto
         {
@@ -1541,6 +1544,9 @@ END";
             public string ImageBase64 { get; set; } = "";
             public string OperatorName { get; set; } = "";
             public string PreferredOperator { get; set; } = "";
+            public int CustomerRating { get; set; } = 0;
+            public string CustomerFeedback { get; set; } = "";
+            public string RatedAt { get; set; } = "";
         }
 
         public class LicenseEntry
@@ -4026,6 +4032,48 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
                 }
             });
 
+            app.MapPost("/api/support/history/rate", async context =>
+            {
+                try
+                {
+                    using var reader = new StreamReader(context.Request.Body);
+                    string body = await reader.ReadToEndAsync();
+                    using var doc = System.Text.Json.JsonDocument.Parse(body);
+                    var root = doc.RootElement;
+                    string token = root.TryGetProperty("token", out var pTok) ? pTok.GetString() ?? "" : "";
+                    string hostId = root.TryGetProperty("hostId", out var pHost) ? (pHost.GetString() ?? "").Replace(" ", "").Trim() : "";
+                    string issue = root.TryGetProperty("issue", out var pIss) ? pIss.GetString() ?? "" : "";
+                    int rating = root.TryGetProperty("rating", out var pRat) ? pRat.GetInt32() : 5;
+                    if (rating < 1) rating = 1;
+                    if (rating > 5) rating = 5;
+                    string feedback = root.TryGetProperty("feedback", out var pFb) ? pFb.GetString() ?? "" : "";
+
+                    var history = LoadSupportHistory();
+                    SupportHistoryEntry? entry = null;
+                    if (!string.IsNullOrEmpty(token))
+                        entry = history.LastOrDefault(h => h.Token == token);
+                    if (entry == null && !string.IsNullOrEmpty(hostId) && !string.IsNullOrEmpty(issue))
+                        entry = history.LastOrDefault(h => (h.HostId ?? "").Replace(" ", "").Equals(hostId, StringComparison.OrdinalIgnoreCase) && h.Issue == issue);
+                    if (entry == null && !string.IsNullOrEmpty(hostId))
+                        entry = history.LastOrDefault(h => (h.HostId ?? "").Replace(" ", "").Equals(hostId, StringComparison.OrdinalIgnoreCase));
+
+                    if (entry != null)
+                    {
+                        entry.CustomerRating = rating;
+                        entry.CustomerFeedback = feedback;
+                        entry.RatedAt = GetTurkeyTimeString();
+                        SaveSupportHistory(history);
+                    }
+
+                    context.Response.ContentType = "application/json; charset=utf-8";
+                    await context.Response.WriteAsJsonAsync(new { ok = true, found = entry != null, rating, feedback });
+                }
+                catch
+                {
+                    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                }
+            });
+
             app.MapGet("/api/support/history/list", async context =>
             {
                 context.Response.ContentType = "application/json; charset=utf-8";
@@ -5638,7 +5686,7 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
                         '<td>' + h.CreatedAt + '</td>' +
                         '<td>' + h.ResolvedAt + '</td>' +
                         '<td><span class=\'badge ' + statusBadge + '\'>' + h.Status + '</span></td>' +
-                        '<td style=\'color: var(--white); font-style: italic;\'>' + h.Notes + '</td>' +
+                        '<td style=\'color: var(--white); font-style: italic;\'>' + (h.Notes || '') + (h.CustomerRating > 0 ? '<div style=\'margin-top:4px;font-style:normal;color:#fbbf24;font-weight:700;\'>' + '★'.repeat(h.CustomerRating) + '☆'.repeat(5 - h.CustomerRating) + ' (' + h.CustomerRating + '/5)' + (h.CustomerFeedback ? ' — <span style=\'color:#cbd5e1;font-weight:400;\'>' + h.CustomerFeedback + '</span>' : '') + '</div>' : '') + '</td>' +
                         '</tr>';
                 }).join('');
             } catch (err) {
