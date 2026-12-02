@@ -1121,7 +1121,7 @@ END";
     public class ViewerTrialStatusDto
     {
         public string Status { get; set; } = "TRIAL_ACTIVE"; // LICENSED, TRIAL_ACTIVE, GRACE_PERIOD, EXPIRED
-        public int DaysRemaining { get; set; } = 30;
+        public int DaysRemaining { get; set; } = 90;
         public int GraceDaysRemaining { get; set; } = 7;
         public int TodaySessionsUsed { get; set; } = 0;
         public int TodaySessionsMax { get; set; } = 3;
@@ -1356,10 +1356,10 @@ END";
                 string todayKey = DateTime.Now.ToString("yyyy-MM-dd");
                 record.GraceDailyUsage.TryGetValue(todayKey, out int todaySessions);
 
-                // İlk 30 Gün: Sınırsız Ücretsiz Deneme
-                if (elapsedDays < 30)
+                // İlk 90 Gün (3 Ay): Sınırsız Ücretsiz Kullanım
+                if (elapsedDays < 90)
                 {
-                    int daysLeft = Math.Max(1, 30 - elapsedDays);
+                    int daysLeft = Math.Max(1, 90 - elapsedDays);
                     return new ViewerTrialStatusDto
                     {
                         Status = "TRIAL_ACTIVE",
@@ -1367,13 +1367,13 @@ END";
                         GraceDaysRemaining = 7,
                         TodaySessionsUsed = todaySessions,
                         SessionDurationSeconds = 0,
-                        Message = $"30 Günlük Sınırsız Deneme Sürümü ({daysLeft} gün kaldı) | https://biglineconnect.bigus.com.tr — Ayda Sadece 125 TL (International: $2.20 USD/mo)"
+                        Message = $"90 Günlük (3 Ay) Sınırsız Ücretsiz Sürüm ({daysLeft} gün kaldı) | https://biglineconnect.bigus.com.tr — Ayda Sadece 125 TL (International: $2.20 USD/mo)"
                     };
                 }
-                // 31 - 37. Günler (1 Hafta / 7 Gün Tolerans): Günde 3 Kez x 5 Dakika (300 sn)
-                else if (elapsedDays < 37)
+                // 91 - 97. Günler (1 Hafta / 7 Gün Tolerans): Günde 3 Kez x 5 Dakika (300 sn)
+                else if (elapsedDays < 97)
                 {
-                    int graceDaysLeft = Math.Max(1, 37 - elapsedDays);
+                    int graceDaysLeft = Math.Max(1, 97 - elapsedDays);
                     return new ViewerTrialStatusDto
                     {
                         Status = "GRACE_PERIOD",
@@ -1382,10 +1382,10 @@ END";
                         TodaySessionsUsed = todaySessions,
                         TodaySessionsMax = 3,
                         SessionDurationSeconds = 300,
-                        Message = $"30 Günlük Süreniz Doldu! 1 Haftalık Tolerans Süresi ({graceDaysLeft} gün kaldı) — Bugün: {todaySessions}/3 Hak (5'er dk) | Lisans: https://biglineconnect.bigus.com.tr (Ayda Sadece 125 TL | Global: $2.20 USD/mo)"
+                        Message = $"90 Günlük (3 Ay) Süreniz Doldu! 1 Haftalık Tolerans Süresi ({graceDaysLeft} gün kaldı) — Bugün: {todaySessions}/3 Hak (5'er dk) | Lisans: https://biglineconnect.bigus.com.tr (Ayda Sadece 125 TL | Global: $2.20 USD/mo)"
                     };
                 }
-                // 38. Gün ve Sonrası: Süre Tamamen Doldu -> Lisans Zorunlu
+                // 98. Gün ve Sonrası: Süre Tamamen Doldu -> Lisans Zorunlu
                 else
                 {
                     return new ViewerTrialStatusDto
@@ -1396,7 +1396,7 @@ END";
                         TodaySessionsUsed = todaySessions,
                         TodaySessionsMax = 3,
                         SessionDurationSeconds = 0,
-                        Message = "30 günlük ücretsiz kullanım ve 1 haftalık (günde 3 kez 5 dk) tolerans süreniz sona ermiştir. Sınırsız kullanım için: https://biglineconnect.bigus.com.tr — Ayda Sadece 125 TL (International: $2.20 USD / month)"
+                        Message = "90 günlük (3 Ay) ücretsiz kullanım ve 1 haftalık (günde 3 kez 5 dk) tolerans süreniz sona ermiştir. Sınırsız kullanım için: https://biglineconnect.bigus.com.tr — Ayda Sadece 125 TL (International: $2.20 USD / month)"
                     };
                 }
             }
