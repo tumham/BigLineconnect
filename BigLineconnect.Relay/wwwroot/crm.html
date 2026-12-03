@@ -214,6 +214,7 @@
     <button class="tab-btn" onclick="switchTab('records', this)"><i class="fa-solid fa-headset"></i> Destek & Hizmet Faturaları</button>
     <button class="tab-btn" onclick="switchTab('lookup', this)"><i class="fa-solid fa-bolt"></i> ID İstihbarat Testi</button>
     <button class="tab-btn" onclick="switchTab('channels', this); loadChannels();"><i class="fa-solid fa-sitemap"></i> Destek Kanalları / Birimler</button>
+    <button class="tab-btn" onclick="switchTab('ratings', this); loadCustomerRatings();" style="color:#fcd34d;"><i class="fa-solid fa-star"></i> Müşteri Memnuniyeti</button>
     <button class="tab-btn" onclick="switchTab('mikro', this)"><i class="fa-solid fa-plug"></i> ERP / Fatura Ayarları (Opsiyonel)</button>
 </div>
 
@@ -401,6 +402,73 @@
             • Hiç kanal eklemezseniz müşterilerin tüm talepleri bayinizin ortak <b>Genel Havuzuna</b> düşer.<br>
             • Kanal eklediğinizde müşteri destek talebi açarken eklediğiniz isim/departmanlardan birini (veya <i>Fark Etmez</i>) seçebilir.<br>
             • Uzmanınız kendi <b>B-Connect.exe</b>'sinde kendi kanalını/adını girdiğinde yalnızca genel + kendisine açılan talepler sesli çalar!
+        </div>
+    </div>
+</div>
+
+<!-- TAB 6: MÜŞTERİ MEMNUNİYETİ & UZMAN DEĞERLENDİRMELERİ (BAYİYE ÖZEL İZOLE) -->
+<div id="tab-ratings" class="panel">
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+                <h2 style="font-size:1.14rem; color:#fcd34d; margin-bottom:4px;"><i class="fa-solid fa-star"></i> Müşteri Memnuniyeti &amp; Uzman Değerlendirmeleri</h2>
+                <p style="font-size:0.82rem; color:var(--muted);">Müşterilerinizin (Host) <b>B-Connect.exe → Taleplerim → ⭐ Değerlendir</b> ekranından doğrudan yöneticinize ilettiği yıldızlı puanlar ve görüşler (yalnızca sizin bayinize aittir).</p>
+            </div>
+            <button class="btn" onclick="loadCustomerRatings()"><i class="fa-solid fa-rotate-right"></i> Yenile</button>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:16px;">
+            <div class="kpi">
+                <div class="kpi-lbl">Ortalama Puan</div>
+                <div class="kpi-val" id="rat-avg" style="color:#fbbf24;">-</div>
+                <div class="kpi-sub">5 üzerinden</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-lbl">Toplam Değerlendirme</div>
+                <div class="kpi-val" id="rat-count" style="color:#38bdf8;">0</div>
+                <div class="kpi-sub">Puanlanan destek</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-lbl">5 Yıldız Oranı</div>
+                <div class="kpi-val" id="rat-five" style="color:#10b981;">%0</div>
+                <div class="kpi-sub">Mükemmel memnuniyet</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-lbl">Dikkat (1–2 Yıldız)</div>
+                <div class="kpi-val" id="rat-low" style="color:#f43f5e;">0</div>
+                <div class="kpi-sub">Yönetici takibi önerilir</div>
+            </div>
+        </div>
+
+        <div class="toolbar" style="margin-bottom:12px;">
+            <div class="filters">
+                <input type="text" id="rat-search" placeholder="Müşteri, uzman, konu veya yorum ara..." oninput="renderCustomerRatings()" style="min-width:250px; flex:1;">
+                <select id="rat-filter" onchange="renderCustomerRatings()">
+                    <option value="">⭐ Tüm Puanlar</option>
+                    <option value="5">★★★★★ 5 Yıldız</option>
+                    <option value="4">★★★★☆ 4 Yıldız</option>
+                    <option value="3">★★★☆☆ 3 Yıldız</option>
+                    <option value="LOW">⚠️ Düşük Puan (1–2 Yıldız)</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Müşteri / Host ID</th>
+                        <th>Destek Konusu</th>
+                        <th>Uzman</th>
+                        <th>Puan</th>
+                        <th>Müşteri Görüşü (Yöneticiye Not)</th>
+                    </tr>
+                </thead>
+                <tbody id="ratings-tbody">
+                    <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Henüz değerlendirme yüklenmedi...</td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
@@ -660,6 +728,7 @@
         renderCompanies();
         renderRecords();
         fillMikroConfigForm();
+        loadCustomerRatings();
     }
 
     function renderKpis() {
@@ -1468,6 +1537,74 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
         toast(`✅ ${list.length} kayıt Excel (CSV) olarak indirildi!`);
+    }
+
+    let RATINGS_CACHE = [];
+    async function loadCustomerRatings() {
+        const tbody = document.getElementById('ratings-tbody');
+        try {
+            const tParam = encodeURIComponent(ACTIVE_TENANT || 'BIGLINE');
+            const res = await fetch(`/api/support/history/list?tenantId=${tParam}`);
+            if (!res.ok) return;
+            const all = await res.json();
+            RATINGS_CACHE = (Array.isArray(all) ? all : []).filter(x => Number(x.customerRating ?? x.CustomerRating ?? 0) > 0);
+            renderCustomerRatings();
+        } catch (e) {
+            if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#fca5a5;padding:18px;">Değerlendirmeler yüklenemedi.</td></tr>';
+        }
+    }
+
+    function renderCustomerRatings() {
+        const tbody = document.getElementById('ratings-tbody');
+        if (!tbody) return;
+        const q = (document.getElementById('rat-search')?.value || '').toLowerCase().trim();
+        const flt = document.getElementById('rat-filter')?.value || '';
+
+        const total = RATINGS_CACHE.length;
+        const sum = RATINGS_CACHE.reduce((a, b) => a + Number(b.customerRating ?? b.CustomerRating ?? 0), 0);
+        const fiveCnt = RATINGS_CACHE.filter(x => Number(x.customerRating ?? x.CustomerRating ?? 0) === 5).length;
+        const lowCnt = RATINGS_CACHE.filter(x => Number(x.customerRating ?? x.CustomerRating ?? 0) <= 2).length;
+
+        document.getElementById('rat-avg').innerText = total > 0 ? (sum / total).toFixed(1) + ' ★' : '-';
+        document.getElementById('rat-count').innerText = total;
+        document.getElementById('rat-five').innerText = total > 0 ? ('%' + Math.round((fiveCnt / total) * 100)) : '%0';
+        document.getElementById('rat-low').innerText = lowCnt;
+
+        const filtered = RATINGS_CACHE.filter(x => {
+            const r = Number(x.customerRating ?? x.CustomerRating ?? 0);
+            if (flt === 'LOW' && r > 2) return false;
+            if (flt && flt !== 'LOW' && String(r) !== flt) return false;
+            if (q) {
+                const hay = `${x.name||x.Name||''} ${x.hostId||x.HostId||''} ${x.issue||x.Issue||''} ${x.operatorName||x.OperatorName||''} ${x.customerFeedback||x.CustomerFeedback||''}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Bu kriterde müşteri değerlendirmesi bulunmuyor. Müşterileriniz B-Connect → Taleplerim → ⭐ Değerlendir ekranından puan verdikçe anında burada görünecektir.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(x => {
+            const r = Number(x.customerRating ?? x.CustomerRating ?? 0);
+            const stars = '★'.repeat(r) + '☆'.repeat(Math.max(0, 5 - r));
+            const starClr = r >= 4 ? '#fbbf24' : (r === 3 ? '#38bdf8' : '#f43f5e');
+            const name = x.name || x.Name || 'Müşteri';
+            const hostId = x.hostId || x.HostId || '';
+            const issue = x.issue || x.Issue || '-';
+            const op = x.operatorName || x.OperatorName || x.preferredOperator || x.PreferredOperator || 'Destek Ekibi';
+            const fb = x.customerFeedback || x.CustomerFeedback || '—';
+            const dt = x.ratedAt || x.RatedAt || x.resolvedAt || x.ResolvedAt || x.createdAt || x.CreatedAt || '-';
+            return `<tr>
+                <td style="white-space:nowrap;font-size:0.78rem;color:var(--muted);">${esc(dt)}</td>
+                <td><b>${esc(name)}</b><div style="font-size:0.74rem;color:var(--muted);">${esc(hostId)}</div></td>
+                <td>${esc(issue)}</td>
+                <td><span class="pill" style="background:rgba(56,189,248,0.14);color:#7dd3fc;">${esc(op)}</span></td>
+                <td style="white-space:nowrap;color:${starClr};font-weight:800;font-size:0.95rem;">${stars} <span style="font-size:0.75rem;color:var(--muted);">(${r}/5)</span></td>
+                <td style="color:#f1f5f9;">${esc(fb)}</td>
+            </tr>`;
+        }).join('');
     }
 </script>
 
