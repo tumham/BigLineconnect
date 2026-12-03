@@ -261,7 +261,7 @@
 
   /* Scene Stepper Pills */
   .scene-pills {
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 14px;
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 14px;
   }
   @media (max-width: 820px) { .scene-pills { grid-template-columns: repeat(2, 1fr); } }
   .spill {
@@ -310,7 +310,7 @@
 
   <div class="cinema">
     <div class="stage-header">
-      <div class="scene-tag"><span class="live-dot"></span> <span id="sceneBadge">SAHNE 1 / 6 — Host Destek Talebi Oluşturuyor</span></div>
+      <div class="scene-tag"><span class="live-dot"></span> <span id="sceneBadge">SAHNE 1 / 7 — Host Destek Talebi Oluşturuyor</span></div>
       <div class="sound-pill" id="soundPill">
         <span class="eq-bars"><span></span><span></span><span></span><span></span></span>
         <span id="soundLabel">Ses Efektleri &amp; Melodi Hazır</span>
@@ -581,6 +581,57 @@
           </div>
         </div>
       </div>
+      <!-- SAHNE 7: Tarayıcıdan Yönetici CRM & Müşteri Memnuniyeti Paneli -->
+      <div class="scene" id="scene7">
+        <div class="win glow-emerald" style="max-width:940px;margin:0 auto;">
+          <div class="win-bar" style="gap:10px;flex-wrap:wrap;">
+            <div class="win-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i></div>
+            <div style="flex:1;min-width:220px;background:#0b1220;border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:4px 12px;font-size:11.5px;color:#7dd3fc;font-family:monospace;">
+              🔒 https://biglineconnect.bigus.com.tr/crm
+            </div>
+            <span class="role-badge role-boss">🌐 TARAYICI • İZOLE BAYİ PANELİ</span>
+          </div>
+          <div class="win-body">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+              <span class="pill" style="background:#1e293b;color:#94a3b8;">🏢 Firmalar</span>
+              <span class="pill" style="background:#1e293b;color:#94a3b8;">🎧 Destek &amp; Faturalar</span>
+              <span class="pill" style="background:#1e293b;color:#94a3b8;">🎯 Kanallar</span>
+              <span class="pill" style="background:rgba(245,158,11,.22);color:#fcd34d;border:1px solid rgba(245,158,11,.55);">⭐ Müşteri Memnuniyeti (Aktif)</span>
+            </div>
+            <div class="kpi-row" style="margin-bottom:12px;">
+              <div class="kpi"><div class="num" style="color:#fbbf24;">4.9 ★</div><div class="lbl">Ortalama Puan</div></div>
+              <div class="kpi"><div class="num" style="color:#38bdf8;">34</div><div class="lbl">Toplam Değerlendirme</div></div>
+              <div class="kpi"><div class="num" style="color:#10b981;">%94</div><div class="lbl">5 Yıldız Oranı</div></div>
+              <div class="kpi"><div class="num" style="color:#f43f5e;">0</div><div class="lbl">Düşük Puan (1–2 ★)</div></div>
+            </div>
+            <table class="tbl">
+              <thead>
+                <tr><th>Tarih</th><th>Firma / Host ID</th><th>Uzman</th><th>Puan</th><th>Yöneticiye İletilen Müşteri Görüşü</th></tr>
+              </thead>
+              <tbody>
+                <tr style="background:rgba(245,158,11,.08);">
+                  <td style="font-size:11px;color:#94a3b8;">Bugün 14:05</td>
+                  <td><b>Yıldız Tekstil A.Ş.</b> <span style="color:#94a3b8;font-size:11px;">(540 471 985)</span></td>
+                  <td><span class="pill pill-prog">Ahmet Yılmaz</span></td>
+                  <td style="color:#fbbf24;font-weight:800;">★★★★★ (5/5)</td>
+                  <td>"4 dakikada e-Fatura sorunumuzu çözdü, çok ilgiliydi!"</td>
+                </tr>
+                <tr>
+                  <td style="font-size:11px;color:#94a3b8;">Dün 16:40</td>
+                  <td><b>Anadolu Makina Ltd.</b> <span style="color:#94a3b8;font-size:11px;">(312 884 120)</span></td>
+                  <td><span class="pill pill-prog">Murat Demir</span></td>
+                  <td style="color:#fbbf24;font-weight:800;">★★★★★ (5/5)</td>
+                  <td>"Yazıcı kuyruğunu sessizce onardı, işimiz aksamadı."</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:11px;flex-wrap:wrap;gap:8px;">
+              <span style="font-size:11.5px;color:#6ee7b7;">🔒 Her bayi yalnızca kendi müşterilerini görür (PC &amp; Mobil Tarayıcı Uyumlu)</span>
+              <a href="/crm" target="_blank" class="btn-sim cyan" style="text-decoration:none;padding:6px 12px;font-size:11.5px;" id="s7ExcelBtn">📊 /crm Panelini Aç &amp; Excel'e Aktar</a>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="subtitle-bar" id="subtitleText">
@@ -610,7 +661,8 @@
     <div class="spill" data-idx="2"><span class="snum">SAHNE 3</span><span class="stitle">⚡ Bağlantı &amp; Sohbet</span></div>
     <div class="spill" data-idx="3"><span class="snum">SAHNE 4</span><span class="stitle">📋 Host Taleplerim</span></div>
     <div class="spill" data-idx="4"><span class="snum">SAHNE 5</span><span class="stitle">📊 Müşteri Analizi</span></div>
-    <div class="spill" data-idx="5"><span class="snum">SAHNE 6</span><span class="stitle">⭐ Puan &amp; Yönetici</span></div>
+    <div class="spill" data-idx="5"><span class="snum">SAHNE 6</span><span class="stitle">⭐ Puan &amp; Yorum</span></div>
+    <div class="spill" data-idx="6"><span class="snum">SAHNE 7</span><span class="stitle">🌐 Yönetici Tarayıcı</span></div>
   </div>
 
   <!-- Interactive Melody Preview Strip -->
@@ -634,7 +686,7 @@
 const SCENES = [
   {
     id: 'scene1',
-    badge: 'SAHNE 1 / 6 — Host Tek Tıkla Destek Talebi Oluşturuyor',
+    badge: 'SAHNE 1 / 7 — Host Tek Tıkla Destek Talebi Oluşturuyor',
     audio: '/audio/akisi_s1.wav?v=charon1',
     sub: 'Müşteri (Host), telefonla aramadan kendi B-Connect ekranından birimini seçer, sorununu yazar ve tek tıkla talebi bayiye gönderir.',
     onEnter: () => {
@@ -647,7 +699,7 @@ const SCENES = [
   },
   {
     id: 'scene2',
-    badge: 'SAHNE 2 / 6 — Tatlı Bildirim Melodisiyle Uzmanın Ekranına Düşüş',
+    badge: 'SAHNE 2 / 7 — Tatlı Bildirim Melodisiyle Uzmanın Ekranına Düşüş',
     audio: '/audio/akisi_s2.wav?v=charon1',
     sub: 'Müşterinin talebi, tatlı bildirim melodisi eşliğinde doğrudan ilgili uzmanın ekranına düşer. Uzman tek tıkla bağlanır!',
     onEnter: () => {
@@ -661,7 +713,7 @@ const SCENES = [
   },
   {
     id: 'scene3',
-    badge: 'SAHNE 3 / 6 — Tek Tıkla 60 FPS Bağlantı, Canlı Sohbet & Çözüm',
+    badge: 'SAHNE 3 / 7 — Tek Tıkla 60 FPS Bağlantı, Canlı Sohbet & Çözüm',
     audio: '/audio/akisi_s3.wav?v=charon1',
     sub: 'Uzman 60 FPS hızla bağlanır, canlı sohbet penceresinden yazışır, sorunu çözer ve tek tıkla CRM’e kaydeder.',
     onEnter: () => {
@@ -678,7 +730,7 @@ const SCENES = [
   },
   {
     id: 'scene4',
-    badge: 'SAHNE 4 / 6 — Müşteri "Taleplerim" Menüsünden Canlı İzliyor',
+    badge: 'SAHNE 4 / 7 — Müşteri "Taleplerim" Menüsünden Canlı İzliyor',
     audio: '/audio/akisi_s4.wav?v=charon1',
     sub: 'Müşteri, kendi B-Connect ekranındaki Taleplerim menüsünden tüm taleplerinin durumunu, bakan uzmanı ve çözüm süresini canlı izler.',
     onEnter: () => {
@@ -688,7 +740,7 @@ const SCENES = [
   },
   {
     id: 'scene5',
-    badge: 'SAHNE 5 / 6 — Müşteri Kendi Destek Analizini & Grafiklerini Görüyor',
+    badge: 'SAHNE 5 / 7 — Müşteri Kendi Destek Analizini & Grafiklerini Görüyor',
     audio: '/audio/akisi_s5.wav?v=charon1',
     sub: 'Müşteri; toplam destek sayısını, ortalama çözüm süresini ve birim dağılımını şeffaf grafiklerle analiz eder.',
     onEnter: () => {
@@ -704,7 +756,7 @@ const SCENES = [
   },
   {
     id: 'scene6',
-    badge: 'SAHNE 6 / 6 — 5 Yıldızlı Uzman Değerlendirme & Yönetici CRM Raporu',
+    badge: 'SAHNE 6 / 7 — 5 Yıldızlı Uzman Değerlendirme & Yönetici CRM Raporu',
     audio: '/audio/akisi_s6.wav?v=charon1',
     sub: 'Müşteri hizmet aldığı uzman ve firma hakkında puanını ve görüşünü yöneticilere iletir; tüm kayıtlar tek tıkla Excel’e aktarılır.',
     onEnter: () => {
@@ -717,6 +769,19 @@ const SCENES = [
         const b = document.getElementById('s6SendBtn');
         if (b) { b.classList.add('tap-pulse'); playSuccessMelody(); setTimeout(()=>b.classList.remove('tap-pulse'), 700); }
       }, 2400);
+    }
+  },
+  {
+    id: 'scene7',
+    badge: 'SAHNE 7 / 7 — Tarayıcıdan İzole Bayi Yöneticisi Paneli (/crm)',
+    audio: '/audio/akisi_s7.wav?v=charon1',
+    sub: 'Bayi yöneticileri herhangi bir tarayıcıdan (PC veya mobil) /crm paneline kendi bayi koduyla girerek tüm destek detaylarını, yıldızlı müşteri görüşlerini canlı izler ve tek tıkla Excel’e aktarır.',
+    onEnter: () => {
+      playBrightChime();
+      setTimeout(() => {
+        const b = document.getElementById('s7ExcelBtn');
+        if (b) { b.classList.add('tap-pulse'); playSuccessMelody(); setTimeout(()=>b.classList.remove('tap-pulse'), 750); }
+      }, 5500);
     }
   }
 ];
