@@ -635,7 +635,7 @@ const SCENES = [
   {
     id: 'scene1',
     badge: 'SAHNE 1 / 6 — Host Tek Tıkla Destek Talebi Oluşturuyor',
-    audio: '/audio/akisi_s1.mp3',
+    audio: '/audio/akisi_s1.wav?v=charon1',
     sub: 'Müşteri (Host), telefonla aramadan kendi B-Connect ekranından birimini seçer, sorununu yazar ve tek tıkla talebi bayiye gönderir.',
     onEnter: () => {
       playClickFx();
@@ -648,7 +648,7 @@ const SCENES = [
   {
     id: 'scene2',
     badge: 'SAHNE 2 / 6 — Tatlı Bildirim Melodisiyle Uzmanın Ekranına Düşüş',
-    audio: '/audio/akisi_s2.mp3',
+    audio: '/audio/akisi_s2.wav?v=charon1',
     sub: 'Müşterinin talebi, tatlı bildirim melodisi eşliğinde doğrudan ilgili uzmanın ekranına düşer. Uzman tek tıkla bağlanır!',
     onEnter: () => {
       const t = document.getElementById('s2Toast');
@@ -662,7 +662,7 @@ const SCENES = [
   {
     id: 'scene3',
     badge: 'SAHNE 3 / 6 — Tek Tıkla 60 FPS Bağlantı, Canlı Sohbet & Çözüm',
-    audio: '/audio/akisi_s3.mp3',
+    audio: '/audio/akisi_s3.wav?v=charon1',
     sub: 'Uzman 60 FPS hızla bağlanır, canlı sohbet penceresinden yazışır, sorunu çözer ve tek tıkla CRM’e kaydeder.',
     onEnter: () => {
       ['s3c1','s3c2','s3c3'].forEach(id => document.getElementById(id).classList.remove('show'));
@@ -679,7 +679,7 @@ const SCENES = [
   {
     id: 'scene4',
     badge: 'SAHNE 4 / 6 — Müşteri "Taleplerim" Menüsünden Canlı İzliyor',
-    audio: '/audio/akisi_s4.mp3',
+    audio: '/audio/akisi_s4.wav?v=charon1',
     sub: 'Müşteri, kendi B-Connect ekranındaki Taleplerim menüsünden tüm taleplerinin durumunu, bakan uzmanı ve çözüm süresini canlı izler.',
     onEnter: () => {
       playClickFx();
@@ -689,7 +689,7 @@ const SCENES = [
   {
     id: 'scene5',
     badge: 'SAHNE 5 / 6 — Müşteri Kendi Destek Analizini & Grafiklerini Görüyor',
-    audio: '/audio/akisi_s5.mp3',
+    audio: '/audio/akisi_s5.wav?v=charon1',
     sub: 'Müşteri; toplam destek sayısını, ortalama çözüm süresini ve birim dağılımını şeffaf grafiklerle analiz eder.',
     onEnter: () => {
       ['b1','b2','b3'].forEach(id => document.getElementById(id).style.width = '0%');
@@ -705,7 +705,7 @@ const SCENES = [
   {
     id: 'scene6',
     badge: 'SAHNE 6 / 6 — 5 Yıldızlı Uzman Değerlendirme & Yönetici CRM Raporu',
-    audio: '/audio/akisi_s6.mp3',
+    audio: '/audio/akisi_s6.wav?v=charon1',
     sub: 'Müşteri hizmet aldığı uzman ve firma hakkında puanını ve görüşünü yöneticilere iletir; tüm kayıtlar tek tıkla Excel’e aktarılır.',
     onEnter: () => {
       const stars = document.querySelectorAll('#s6Stars span');
