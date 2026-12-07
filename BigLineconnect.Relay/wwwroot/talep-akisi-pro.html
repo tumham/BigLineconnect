@@ -87,7 +87,7 @@
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    max-height: 610px;
+    max-height: 680px;
     background: #04070f;
     overflow: hidden;
     display: flex; align-items: center; justify-content: center;
@@ -111,7 +111,7 @@
     width: auto;
     height: 100%;
     object-fit: contain;
-    filter: blur(2.2px) brightness(0.68) saturate(0.95);
+    filter: blur(1px) brightness(0.84) saturate(1);
     transition: filter .55s ease;
     user-select: none;
   }
@@ -124,6 +124,7 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+    image-rendering: -webkit-optimize-contrast;
     transition: clip-path .65s cubic-bezier(.22,1,.36,1), opacity .4s ease;
     pointer-events: none;
     user-select: none;
@@ -373,8 +374,8 @@ const SCENES = [
     shots: [
       {
         at: 0.0, num: '3 / 16', img: '/img/akisi/03_yeni_talep.jpg',
-        box: { l: 56, t: 39, w: 33, h: 51 }, color: 'emerald', zoom: 1.18, origin: '72% 64%',
-        callPos: { l: 10, t: 36 },
+        box: { l: 55.5, t: 38.5, w: 34.5, h: 52.5 }, color: 'emerald', zoom: 1.58, origin: '74% 66%',
+        callPos: { l: 26, t: 40 },
         title: '📷 Tek Tıkla Resimli ACİL Talep',
         desc: 'ABC TEKSTİL • BGS Bayi Kodu • Ekran görüntüsü yakalandı (136 KB) → Talebi Gönder!'
       }
