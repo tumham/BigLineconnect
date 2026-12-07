@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B-Connect | Sinematik Ultra-Odak (Pro) Canlı Destek Sunumu</title>
+<style>
+  :root {
+    --bg: #060a13;
+    --panel: #0f172a;
+    --border: rgba(148,163,184,.2);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --emerald: #10b981;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #102040 0%, var(--bg) 58%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px 14px 44px;
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo-badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b, #10b981);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #06101c;
+    box-shadow: 0 6px 22px rgba(245,158,11,.35);
+  }
+  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -.2px; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn {
+    text-decoration: none; color: #e2e8f0; font-size: 12.5px; font-weight: 600;
+    padding: 8px 13px; border-radius: 10px; background: rgba(30,41,59,.78);
+    border: 1px solid var(--border); transition: .2s;
+  }
+  .nav-btn:hover { background: rgba(56,189,248,.18); border-color: var(--cyan); color: #fff; }
+  .nav-btn.primary { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; color: #fff; }
+
+  /* Cinema Shell */
+  .cinema {
+    background: #080e1c;
+    border: 1px solid rgba(56,189,248,.28);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 26px 70px rgba(0,0,0,.62);
+  }
+  .stage-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 11px 18px; background: rgba(15,23,42,.95); border-bottom: 1px solid var(--border);
+  }
+  .scene-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #38bdf8; }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:.5} }
+
+  .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .shot-counter {
+    font-size: 11.5px; font-weight: 700; color: #cbd5e1; background: rgba(30,41,59,.9);
+    border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px;
+  }
+  .sound-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; background: rgba(245,158,11,.14);
+    border: 1px solid rgba(245,158,11,.45); color: #fcd34d; opacity: .4; transition: .25s;
+  }
+  .sound-pill.active { opacity: 1; box-shadow: 0 0 18px rgba(245,158,11,.4); }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .eq-bars span { width: 2.5px; background: #fbbf24; border-radius: 2px; height: 4px; }
+  .sound-pill.active .eq-bars span:nth-child(1) { animation: eq .55s infinite alternate; }
+  .sound-pill.active .eq-bars span:nth-child(2) { animation: eq .4s .1s infinite alternate; }
+  .sound-pill.active .eq-bars span:nth-child(3) { animation: eq .65s .2s infinite alternate; }
+  .sound-pill.active .eq-bars span:nth-child(4) { animation: eq .45s .05s infinite alternate; }
+  @keyframes eq { from { height: 3px; } to { height: 12px; } }
+
+  /* Spotlight Viewport */
+  .viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 610px;
+    background: #04070f;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Real Screenshot Stage with Blur + Spotlight Cutout */
+  .shot-stage {
+    position: relative;
+    height: 100%;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity .4s ease, transform .7s cubic-bezier(.22,1,.36,1);
+  }
+  .shot-stage.entering { opacity: 0; transform: scale(0.985); }
+  .shot-bg {
+    display: block;
+    max-height: 100%;
+    max-width: 100%;
+    width: auto;
+    height: 100%;
+    object-fit: contain;
+    filter: blur(13px) brightness(0.16) saturate(0.45);
+    transition: filter .55s ease;
+    user-select: none;
+  }
+  .viewport.no-blur .shot-bg {
+    filter: none;
+  }
+  .shot-sharp {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: clip-path .65s cubic-bezier(.22,1,.36,1), opacity .4s ease;
+    pointer-events: none;
+    user-select: none;
+  }
+  .viewport.no-blur .shot-sharp { opacity: 0; }
+
+  .spot-ring {
+    position: absolute;
+    border-radius: 12px;
+    border: 3.5px solid #fbbf24;
+    box-shadow: 0 0 0 6px rgba(251,191,36,.32), 0 0 55px rgba(251,191,36,.85), inset 0 0 22px rgba(251,191,36,.22);
+    pointer-events: none;
+    transition: left .65s cubic-bezier(.22,1,.36,1), top .65s cubic-bezier(.22,1,.36,1), width .65s cubic-bezier(.22,1,.36,1), height .65s cubic-bezier(.22,1,.36,1), opacity .35s ease;
+    animation: ringGlow 2.1s infinite ease-in-out;
+  }
+  .spot-ring.emerald {
+    border-color: #34d399;
+    box-shadow: 0 0 0 4px rgba(16,185,129,.22), 0 0 36px rgba(16,185,129,.55), inset 0 0 16px rgba(16,185,129,.15);
+  }
+  .spot-ring.cyan {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 4px rgba(56,189,248,.22), 0 0 36px rgba(56,189,248,.55), inset 0 0 16px rgba(56,189,248,.15);
+  }
+  .spot-ring.rose {
+    border-color: #fb7185;
+    box-shadow: 0 0 0 4px rgba(244,63,94,.24), 0 0 38px rgba(244,63,94,.58), inset 0 0 16px rgba(244,63,94,.18);
+  }
+  @keyframes ringGlow { 0%,100%{opacity:1} 50%{opacity:.78} }
+  .viewport.no-blur .spot-ring { opacity: 0; }
+
+  /* Floating Callout Badge */
+  .callout {
+    position: absolute;
+    z-index: 10;
+    max-width: 340px;
+    background: rgba(9, 15, 30, 0.94);
+    border: 1.5px solid rgba(251,191,36,.75);
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.65);
+    backdrop-filter: blur(8px);
+    transition: left .65s cubic-bezier(.22,1,.36,1), top .65s cubic-bezier(.22,1,.36,1), opacity .35s ease;
+    pointer-events: none;
+  }
+  .callout-title { font-size: 13px; font-weight: 800; color: #fcd34d; margin-bottom: 3px; }
+  .callout-desc { font-size: 11.8px; color: #e2e8f0; line-height: 1.42; }
+
+  /* Start Overlay */
+  .start-overlay {
+    position: absolute; inset: 0; z-index: 30;
+    background: radial-gradient(circle at center, rgba(10,18,36,.84), rgba(4,7,15,.95));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; backdrop-filter: blur(7px);
+  }
+  .start-overlay.hidden { display: none; }
+  .play-big {
+    width: 88px; height: 88px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #f59e0b, #10b981); color: #06101c; font-size: 34px;
+    display: flex; align-items: center; justify-content: center; padding-left: 5px;
+    box-shadow: 0 0 0 14px rgba(245,158,11,.16), 0 16px 40px rgba(16,185,129,.42);
+    transition: .25s; margin-bottom: 18px;
+  }
+  .play-big:hover { transform: scale(1.07); }
+  .start-overlay h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+  .start-overlay p { max-width: 620px; color: #cbd5e1; font-size: 14px; line-height: 1.55; }
+
+  /* Subtitle & Controls */
+  .subtitle-bar {
+    padding: 13px 20px; background: rgba(7,11,20,.95); border-top: 1px solid var(--border);
+    min-height: 58px; display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 14px; color: #f1f5f9; line-height: 1.45;
+  }
+  .controls { padding: 12px 18px 16px; background: #0d1526; border-top: 1px solid var(--border); }
+  .prog-wrap { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  .prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #10b981, #38bdf8); transition: width .2s linear; }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ctrl-left, .ctrl-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cbtn {
+    background: #1e293b; color: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .2s;
+  }
+  .cbtn:hover { background: #334155; }
+  .cbtn.play { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; }
+  .cbtn.active-toggle { background: rgba(245,158,11,.22); border-color: #fbbf24; color: #fde68a; }
+
+  /* 8 Scene Pills */
+  .scene-pills {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px;
+  }
+  @media (max-width: 780px) { .scene-pills { grid-template-columns: repeat(2, 1fr); } }
+  .spill {
+    background: rgba(15,23,42,.88); border: 1px solid var(--border); border-radius: 11px;
+    padding: 9px 11px; cursor: pointer; text-align: left; color: var(--muted); transition: .2s;
+  }
+  .spill:hover { border-color: var(--cyan); color: #fff; }
+  .spill.active {
+    background: rgba(245,158,11,.14); border-color: var(--amber); color: #fff;
+    box-shadow: 0 0 18px rgba(245,158,11,.18);
+  }
+  .spill .snum { font-size: 10.5px; font-weight: 800; color: var(--amber); display: block; margin-bottom: 2px; }
+  .spill .stitle { font-size: 12px; font-weight: 700; }
+
+  /* Melody Preview Strip */
+  .melody-box {
+    margin-top: 14px; background: rgba(15,23,42,.88); border: 1px solid rgba(245,158,11,.35);
+    border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .melody-box h3 { font-size: 14px; color: #fcd34d; margin-bottom: 2px; }
+  .melody-box p { font-size: 12px; color: var(--muted); }
+  .mbtn {
+    background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.45); color: #fde68a;
+    padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; transition: .2s;
+  }
+  .mbtn:hover { background: rgba(245,158,11,.28); color: #fff; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo-badge">BC</div>
+      <div>
+        <h1>B-Connect — %100 Sinematik Ultra-Odak (Pro) Canlı Destek Sunumu</h1>
+        <p>16 Gerçek Ekran Görüntüsü • Ultra-Belirgin Sinematik Blur (12px) + Yakınlaştırmalı Odak • Charon HD Stüdyo Ses • Gerçek Bildirim Melodileri</p>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a class="nav-btn" href="/bayi-egitim.html">🎓 Bayi Eğitim</a>
+      <a class="nav-btn" href="/crm-egitim.html">📊 CRM Akademi</a>
+      <a class="nav-btn" href="/crm" target="_blank">🌐 /crm Paneli</a>
+      <a class="nav-btn primary" href="/B-Connect.exe">⬇ B-Connect.exe</a>
+    </div>
+  </div>
+
+  <div class="cinema">
+    <div class="stage-header">
+      <div class="scene-tag"><span class="live-dot"></span> <span id="sceneBadge">SAHNE 1 / 8 — ERP İçinden Tek Tıkla B-Connect Açılışı</span></div>
+      <div class="hdr-right">
+        <span class="shot-counter" id="shotCounter">Kare 1 / 16</span>
+        <div class="sound-pill" id="soundPill">
+          <span class="eq-bars"><span></span><span></span><span></span><span></span></span>
+          <span id="soundLabel">Charon HD &amp; Melodiler Hazır</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <!-- Start Overlay -->
+      <div class="start-overlay" id="startOverlay">
+        <button class="play-big" id="btnBigPlay" title="Sunumu Başlat">▶</button>
+        <h2>B-Connect Gerçek Arayüz Canlı Sunumu</h2>
+        <p><b>16 gerçek ekran görüntüsü</b> üzerinde arka planı bulanıklaştırıp her aşamanın öne çıkan özelliğini keskin odakla vurgulayan, <b>Charon HD stüdyo sesli</b> ve <b>gerçek bildirim melodili</b> interaktif tanıtım.</p>
+      </div>
+
+      <!-- Real Screenshot Stage -->
+      <div class="shot-stage" id="shotStage">
+        <img class="shot-bg" id="imgBg" src="/img/akisi/01_mikro_menu.jpg" alt="Arka Plan">
+        <img class="shot-sharp" id="imgSharp" src="/img/akisi/01_mikro_menu.jpg" alt="Odak Alanı">
+        <div class="spot-ring" id="spotRing"></div>
+        <div class="callout" id="calloutBox">
+          <div class="callout-title" id="calloutTitle">🚀 ERP İçinden Tek Tıkla Destek</div>
+          <div class="callout-desc" id="calloutDesc">Müşteri ticari yazılımının menüsünden çıkmadan doğrudan B-Connect'i açar.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subtitle-bar" id="subtitleText">
+      Başlat butonuna basarak 16 gerçek ekran görüntüsü üzerinden sinematik odak efektli ve Charon HD sesli canlı sunumu izleyin.
+    </div>
+
+    <div class="controls">
+      <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+      <div class="ctrl-row">
+        <div class="ctrl-left">
+          <button class="cbtn" id="btnPrev">⏮ Önceki</button>
+          <button class="cbtn play" id="btnPlayPause">▶ Oynat</button>
+          <button class="cbtn" id="btnNext">Sonraki ⏭</button>
+        </div>
+        <div class="ctrl-right">
+          <button class="cbtn active-toggle" id="btnBlurToggle">🎯 Odak Blur: AÇIK</button>
+          <button class="cbtn" id="btnReplayMelody">🎵 Do-Mi-Sol Çal</button>
+          <button class="cbtn" id="btnMute">🔊 Ses Açık</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 Scene Selector Pills -->
+  <div class="scene-pills" id="scenePills">
+    <div class="spill active" data-idx="0"><span class="snum">SAHNE 1 (Kare 1–2)</span><span class="stitle">🚀 ERP İçinden Tek Tık</span></div>
+    <div class="spill" data-idx="1"><span class="snum">SAHNE 2 (Kare 3)</span><span class="stitle">📷 Resimli Acil Talep</span></div>
+    <div class="spill" data-idx="2"><span class="snum">SAHNE 3 (Kare 4–5)</span><span class="stitle">🔔 Do-Mi-Sol &amp; Sağ Tık</span></div>
+    <div class="spill" data-idx="3"><span class="snum">SAHNE 4 (Kare 6–8)</span><span class="stitle">✅ Çözüm &amp; CRM Geçmiş</span></div>
+    <div class="spill" data-idx="4"><span class="snum">SAHNE 5 (Kare 9–10)</span><span class="stitle">📋 Hizmet Karnesi &amp; Rehber</span></div>
+    <div class="spill" data-idx="5"><span class="snum">SAHNE 6 (Kare 11)</span><span class="stitle">⭐ Müşteri Değerlendirme</span></div>
+    <div class="spill" data-idx="6"><span class="snum">SAHNE 7 (Kare 12–15)</span><span class="stitle">🎵 7 Melodi, Tema &amp; Dil</span></div>
+    <div class="spill" data-idx="7"><span class="snum">SAHNE 8 (Kare 16)</span><span class="stitle">🛡️ Certum &amp; 3 Ay Ücretsiz</span></div>
+  </div>
+
+  <!-- Interactive Melody Preview Strip -->
+  <div class="melody-box">
+    <div>
+      <h3>🎵 B-Connect Gerçek Bildirim Melodilerini Canlı Dinleyin</h3>
+      <p>Uygulama içindeki gerçek nota frekanslarıyla sentezlenmiş bildirim melodileri:</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="mbtn" onclick="playDoMiSol()">🔔 Do-Mi-Sol (Parlak)</button>
+      <button class="mbtn" onclick="playSweetMarimba()">🎹 Tatlı Marimba</button>
+      <button class="mbtn" onclick="playUrgentMelody()">🚨 Acil Öncelik Zili</button>
+      <button class="mbtn" onclick="playSuccessMelody()">⭐ 5 Yıldız Başarı</button>
+    </div>
+  </div>
+</div>
+
+<audio id="voiceAudio" preload="auto"></audio>
+
+<script>
+// Her sahne icinde 1 veya daha fazla gercek ekran goruntusu (shots) ve her birinin ozel blur-spotlight koordinatlari!
+// box: { l, t, w, h } yuzde (%) olarak odaklanacak gercek alan
+const SCENES = [
+  {
+    badge: 'SAHNE 1 / 8 — ERP İçinden Tek Tıkla B-Connect Açılışı',
+    audio: '/audio/gercek_s1.wav?v=real1',
+    sub: 'Müşteriniz ticari yazılımının sol menüsünden tek tıkla "Uzmandan Destek Al (B-CONNECT)" seçeneğine basar; B-Connect kurulumsuz anında açılır.',
+    shots: [
+      {
+        at: 0.0, num: '1 / 16', img: '/img/akisi/01_mikro_menu.jpg',
+        box: { l: 0.5, t: 81, w: 52.5, h: 10 }, color: '', zoom: 1.24, origin: '24% 86%',
+        callPos: { l: 55, t: 62 },
+        title: '🚀 ERP Menüsüne Gömülü Destek',
+        desc: 'Müşteri programdan çıkmadan doğrudan "Uzmandan Destek Al (B-CONNECT)" satırına tıklar.'
+      },
+      {
+        at: 0.48, num: '2 / 16', img: '/img/akisi/02_mikro_bconnect.jpg',
+        box: { l: 40, t: 27, w: 51, h: 59 }, color: 'cyan', zoom: 1.12, origin: '66% 56%',
+        callPos: { l: 4, t: 30 },
+        title: '⚡ 2.7 MB Kurulumsuz Hızlı Açılış',
+        desc: 'B-Connect anında açılır, 9 haneli ID (733 710 999) otomatik hazır gelir.'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 2 / 8 — Ekran Görüntülü Acil Destek Talebi Oluşturma',
+    audio: '/audio/gercek_s2.wav?v=real1',
+    sub: 'Müşteri firma adını, önceliği (ACİL) ve sorununu yazar; "Ekranı Yakala" ile hata görüntüsünü tek tıkla ekleyip Hedef Bayi Koduna gönderir.',
+    shots: [
+      {
+        at: 0.0, num: '3 / 16', img: '/img/akisi/03_yeni_talep.jpg',
+        box: { l: 56, t: 39, w: 33, h: 51 }, color: 'emerald', zoom: 1.18, origin: '72% 64%',
+        callPos: { l: 10, t: 36 },
+        title: '📷 Tek Tıkla Resimli ACİL Talep',
+        desc: 'ABC TEKSTİL • BGS Bayi Kodu • Ekran görüntüsü yakalandı (136 KB) → Talebi Gönder!'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 3 / 8 — Do-Mi-Sol Melodisiyle Uzmana Düşüş & Güç Menüsü',
+    audio: '/audio/gercek_s3.wav?v=real1',
+    delayAudioMs: 950,
+    onEnterFx: () => playDoMiSol(),
+    sub: 'Tatlı Do-Mi-Sol melodisi çalar! #9928 ACİL [RESİMLİ] talep uzmanın ekranına düşer; sağ tıkla Bağlan, Hata Resmini Gör, Excel veya WhatsApp ile paylaş!',
+    shots: [
+      {
+        at: 0.0, num: '4 / 16', img: '/img/akisi/04_uzmana_dustu.png',
+        box: { l: 57, t: 22, w: 42, h: 12 }, color: 'rose', zoom: 1.22, origin: '78% 28%',
+        callPos: { l: 6, t: 22 },
+        title: '🔔 Do-Mi-Sol Melodisi & ACİL #9928',
+        desc: 'Sol alttaki logda "Do-Mi-Sol sesli uyarısı verildi" görünür; kırmızı ACİL resimli talep anında düşer!'
+      },
+      {
+        at: 0.45, num: '5 / 16', img: '/img/akisi/05_uzman_sag_tik.jpg',
+        box: { l: 60, t: 24, w: 39, h: 43 }, color: '', zoom: 1.16, origin: '79% 45%',
+        callPos: { l: 6, t: 26 },
+        title: '⚡ Uzman Sağ Tık Güç Menüsü',
+        desc: 'Tek tıkla Bağlan, bağlanmadan Hata Resmini İncele, Sıraya Al, Excel’e Aktar veya WhatsApp’la paylaş!'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 4 / 8 — Çözüm Notu, Süre Kaydı & CRM Geçmişine Aktarım',
+    audio: '/audio/gercek_s4.wav?v=real1',
+    sub: 'Uzman Berivan YILDIZ 7 dakikada sorunu çözer, detaylı çözüm notunu yazıp CRM’e kaydeder; tüm kayıtlar CRM Geçmiş sekmesine anında işlenir.',
+    shots: [
+      {
+        at: 0.0, num: '6 / 16', img: '/img/akisi/06_cozum_kapat.png',
+        box: { l: 22, t: 25, w: 56, h: 52 }, color: 'emerald',
+        callPos: { l: 3, t: 4 },
+        title: '✅ Çözüm Notu & 7 dk Süre Kaydı',
+        desc: 'Uzman Berivan YILDIZ çözüm notunu yazar ve "Çözümü Onayla ve CRM’e Kaydet" butonuna basar.'
+      },
+      {
+        at: 0.42, num: '7 / 16', img: '/img/akisi/07_cozum_onay.png',
+        box: { l: 20, t: 26, w: 58, h: 27 }, color: 'cyan',
+        callPos: { l: 22, t: 57 },
+        title: '🎉 Anında CRM Onayı',
+        desc: 'Talep #9928 çözüldü olarak kapatılır ve 7 dakikalık hizmet süresi CRM geçmişine aktarılır.'
+      },
+      {
+        at: 0.68, num: '8 / 16', img: '/img/akisi/08_crm_gecmis.png',
+        box: { l: 56, t: 22, w: 41, h: 56 }, color: 'emerald',
+        callPos: { l: 6, t: 28 },
+        title: '📚 Canlı CRM Geçmişi & Rapor Al',
+        desc: 'Tüm çözülen talepler, uzman adları ve dakikalar tek listede; altta tek tıkla "Rapor Al"!'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 5 / 8 — Resmi Hizmet Karnesi & Firma Bazlı Müşteri Rehberi',
+    audio: '/audio/gercek_s5.wav?v=real1',
+    sub: 'Tek tıkla Resmi Uzaktan Destek & Bakım Hizmet Karnesi hazırlanır; Rehber sekmesinde tüm müşterilerin cihazları klasörlü ağaçta elinizin altındadır.',
+    shots: [
+      {
+        at: 0.0, num: '9 / 16', img: '/img/akisi/16_hizmet_karnesi.jpg',
+        box: { l: 3, t: 3, w: 94, h: 58 }, color: '',
+        callPos: { l: 54, t: 66 },
+        title: '📋 Resmi Destek & Bakım Hizmet Karnesi',
+        desc: 'Toplam müdahale, uzman mesaisi, 0 gün bekleme kaybı ve ABC TEKSTİL 7 dk çözüm dökümü tek tıkla hazır!'
+      },
+      {
+        at: 0.54, num: '10 / 16', img: '/img/akisi/09_rehber_agaci.png',
+        box: { l: 56, t: 22, w: 41, h: 52 }, color: 'cyan',
+        callPos: { l: 6, t: 28 },
+        title: '🗂️ Firma Bazlı Klasörlü Rehber',
+        desc: 'UKB (6 Cihaz), FIRATELLI, FRATELLI... Tüm sunucu ve muhasebe PC’leri tek tıkla erişime hazır.'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 6 / 8 — Müşteri "Taleplerim" Analizi & 5 Yıldızlı Değerlendirme',
+    audio: '/audio/gercek_s6.wav?v=real1',
+    sub: 'Müşteri üstteki canlı özet analiz bandını izler, altın "⭐ Değerlendir" butonuyla yıldız ve yorumunu doğrudan yöneticilere (/crm → Müşteri Memnuniyeti) iletir.',
+    shots: [
+      {
+        at: 0.0, num: '11 / 16', img: '/img/akisi/10_degerlendirme.png',
+        box: { l: 26, t: 31, w: 48, h: 37 }, color: '', zoom: 1.16, origin: '50% 50%',
+        callPos: { l: 4, t: 4 },
+        title: '⭐ 5 Yıldızlı Değerlendirme → Yöneticilere',
+        desc: 'Üstte canlı Özet Analiz Bandı, ortada 1–5 Yıldız + Yorum penceresi → anında bayinin /crm paneline düşer!'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 7 / 8 — 7 Farklı Melodi, Tasarım Modları, Diller & Temalar',
+    audio: '/audio/gercek_s7.wav?v=real1',
+    onEnterFx: () => playSweetMarimba(),
+    sub: '7 farklı bildirim melodisi & Türkçe sesli uyarı, 2 farklı panel tasarımı, Türkçe/İngilizce dil desteği ve 4+ kurumsal tema ile tam özelleştirme!',
+    shots: [
+      {
+        at: 0.0, num: '12 / 16', img: '/img/akisi/11_melodiler.jpg',
+        box: { l: 45, t: 5, w: 26, h: 36 }, color: '', zoom: 1.22, origin: '58% 23%',
+        callPos: { l: 6, t: 18 },
+        title: '🎵 7 Melodi & Türkçe Sesli Uyarı',
+        desc: 'Gramofon, Kristal Çan, Tatlı Marimba ve Kadın Sesi: "Merhaba, Yeni Destek Talebi Geldi"!'
+      },
+      {
+        at: 0.30, num: '13 / 16', img: '/img/akisi/12_tasarimlar.png',
+        box: { l: 23, t: 6, w: 46, h: 22 }, color: 'cyan',
+        callPos: { l: 24, t: 33 },
+        title: '🎨 İki Farklı Panel Tasarımı',
+        desc: 'Standart Kurumsal Panel (1080×770) veya Klasik Dikey Akordiyon (370×510) + Rol Sihirbazı.'
+      },
+      {
+        at: 0.56, num: '14 / 16', img: '/img/akisi/13_diller.png',
+        box: { l: 35, t: 6, w: 22, h: 14 }, color: 'emerald',
+        callPos: { l: 35, t: 24 },
+        title: '🌐 Çift Dil Desteği (TR / EN)',
+        desc: 'Tek tıkla Türkçe veya English arayüze geçiş.'
+      },
+      {
+        at: 0.76, num: '15 / 16', img: '/img/akisi/14_temalar.png',
+        box: { l: 47, t: 17, w: 38, h: 68 }, color: '',
+        callPos: { l: 5, t: 24 },
+        title: '🌙 4 Kurumsal Tema + Özel Renk',
+        desc: 'Koyu Antrasit, Ferah Aydınlık, Uçuk Mavi, Gece Mavisi veya kendi özel renk skalanız.'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 8 / 8 — Certum Dijital İmzalı Kurumsal Güç & 3 Ay Ücretsiz',
+    audio: '/audio/gercek_s8.wav?v=real1',
+    onEnterFx: () => playSuccessMelody(),
+    sub: 'Certum dijital imzalı, yerli Native C++ BigLineconnect Enterprise — tüm kurumsal özellikleriyle 3 ay boyunca tamamen ücretsiz!',
+    shots: [
+      {
+        at: 0.0, num: '16 / 16', img: '/img/akisi/15_kurumsal_bilgi.png',
+        box: { l: 20, t: 23, w: 58, h: 54 }, color: 'emerald', zoom: 1.14, origin: '50% 50%',
+        callPos: { l: 3, t: 4 },
+        title: '🛡️ Certum İmzalı • 3 Ay Sınırsız Ücretsiz',
+        desc: 'Bigus Bilişim Ltd. Şti. güvencesiyle hemen indirin, 3 ay boyunca tüm özellikleri ücretsiz kullanın!'
+      }
+    ]
+  }
+];
+
+let curIdx = 0;
+let curShotIdx = -1;
+let isPlaying = false;
+let isMuted = false;
+let blurEnabled = true;
+let audioCtx = null;
+
+const voiceAudio = document.getElementById('voiceAudio');
+const viewport = document.getElementById('viewport');
+const shotStage = document.getElementById('shotStage');
+const imgBg = document.getElementById('imgBg');
+const imgSharp = document.getElementById('imgSharp');
+const spotRing = document.getElementById('spotRing');
+const calloutBox = document.getElementById('calloutBox');
+const calloutTitle = document.getElementById('calloutTitle');
+const calloutDesc = document.getElementById('calloutDesc');
+const soundPill = document.getElementById('soundPill');
+const soundLabel = document.getElementById('soundLabel');
+
+// Preload all 16 real screenshots
+SCENES.forEach(sc => sc.shots.forEach(sh => { const i = new Image(); i.src = sh.img; }));
+
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function flashSoundPill(text, ms = 1700) {
+  soundLabel.textContent = text;
+  soundPill.classList.add('active');
+  clearTimeout(soundPill._t);
+  soundPill._t = setTimeout(() => {
+    soundPill.classList.remove('active');
+    soundLabel.textContent = 'Charon HD & Melodiler Hazır';
+  }, ms);
+}
+
+function playBellTone(freq, startOffset, dur, vol = 0.16) {
+  if (isMuted) return;
+  ensureAudioCtx();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime + startOffset;
+  const osc1 = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc1.type = 'sine';
+  osc2.type = 'triangle';
+  osc1.frequency.setValueAtTime(freq, now);
+  osc2.frequency.setValueAtTime(freq * 2, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  const g2 = audioCtx.createGain();
+  g2.gain.value = 0.22;
+  osc1.connect(gain); osc2.connect(g2); g2.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc1.start(now); osc2.start(now);
+  osc1.stop(now + dur + 0.03); osc2.stop(now + dur + 0.03);
+}
+
+// B-Connect Gercek Do-Mi-Sol (C6 -> E6 -> G6)
+function playDoMiSol() {
+  flashSoundPill('🔔 Do-Mi-Sol Bildirim Melodisi Çalıyor...', 1700);
+  playBellTone(1046, 0.00, 0.34, 0.17);
+  playBellTone(1318, 0.16, 0.36, 0.17);
+  playBellTone(1568, 0.34, 0.56, 0.18);
+}
+
+// Tatli Marimba (G5 -> B5 -> D6 -> G6 -> E6)
+function playSweetMarimba() {
+  flashSoundPill('🎹 Tatlı Marimba Melodisi...', 1800);
+  playBellTone(784,  0.00, 0.32, 0.15);
+  playBellTone(988,  0.12, 0.32, 0.15);
+  playBellTone(1175, 0.24, 0.36, 0.16);
+  playBellTone(1568, 0.38, 0.48, 0.17);
+  playBellTone(1318, 0.54, 0.65, 0.15);
+}
+
+// Acil Oncelik Zili
+function playUrgentMelody() {
+  flashSoundPill('🚨 Acil Öncelik Zili!', 1500);
+  playBellTone(1046, 0.00, 0.18, 0.18);
+  playBellTone(784,  0.13, 0.18, 0.16);
+  playBellTone(1046, 0.27, 0.22, 0.18);
+  playBellTone(1318, 0.43, 0.50, 0.18);
+}
+
+// 5 Yildiz Basari Melodisi
+function playSuccessMelody() {
+  flashSoundPill('⭐ 5 Yıldız Başarı Melodisi', 1600);
+  [1046, 1175, 1318, 1568, 2093].forEach((f, i) => playBellTone(f, i * 0.10, 0.42, 0.13));
+}
+
+function applyShot(shot) {
+  document.getElementById('shotCounter').textContent = 'Kare ' + shot.num;
+
+  const changingImg = (imgBg.getAttribute('src') !== shot.img);
+  if (changingImg) {
+    shotStage.classList.add('entering');
+    imgBg.src = shot.img;
+    imgSharp.src = shot.img;
+    setTimeout(() => shotStage.classList.remove('entering'), 60);
+  }
+
+  const b = shot.box;
+  const r = Math.max(0, 100 - b.l - b.w);
+  const bt = Math.max(0, 100 - b.t - b.h);
+  imgSharp.style.clipPath = `inset(${b.t}% ${r}% ${bt}% ${b.l}% round 12px)`;
+
+  spotRing.className = 'spot-ring' + (shot.color ? ' ' + shot.color : '');
+  spotRing.style.left = b.l + '%';
+  spotRing.style.top = b.t + '%';
+  spotRing.style.width = b.w + '%';
+  spotRing.style.height = b.h + '%';
+
+  calloutTitle.textContent = shot.title;
+  calloutDesc.textContent = shot.desc;
+  calloutBox.style.left = shot.callPos.l + '%';
+  calloutBox.style.top = shot.callPos.t + '%';
+  shotStage.style.transformOrigin = shot.origin || '50% 50%';
+  shotStage.style.transform = (blurEnabled && shot.zoom) ? ('scale(' + shot.zoom + ')') : 'scale(1)';
+}
+
+function loadScene(idx, autoPlay = true) {
+  curIdx = (idx + SCENES.length) % SCENES.length;
+  curShotIdx = 0;
+  const sc = SCENES[curIdx];
+
+  document.querySelectorAll('.spill').forEach((el, i) => el.classList.toggle('active', i === curIdx));
+  document.getElementById('sceneBadge').textContent = sc.badge;
+  document.getElementById('subtitleText').textContent = sc.sub;
+  document.getElementById('progBar').style.width = ((curIdx / SCENES.length) * 100) + '%';
+
+  applyShot(sc.shots[0]);
+  if (sc.onEnterFx) sc.onEnterFx();
+
+  voiceAudio.pause();
+  voiceAudio.src = sc.audio;
+  voiceAudio.muted = isMuted;
+
+  if (autoPlay) {
+    isPlaying = true;
+    document.getElementById('btnPlayPause').textContent = '⏸ Duraklat';
+    const delayMs = sc.delayAudioMs || 250;
+    clearTimeout(voiceAudio._startT);
+    voiceAudio._startT = setTimeout(() => {
+      if (isPlaying) voiceAudio.play().catch(() => {});
+    }, delayMs);
+  }
+}
+
+voiceAudio.addEventListener('timeupdate', () => {
+  if (!voiceAudio.duration) return;
+  const frac = voiceAudio.currentTime / voiceAudio.duration;
+  const totalPct = ((curIdx + frac) / SCENES.length) * 100;
+  document.getElementById('progBar').style.width = totalPct.toFixed(1) + '%';
+
+  // Sahne icindeki coklu ekran goruntulerini (shots) sesle senkron degistir!
+  const sc = SCENES[curIdx];
+  let targetShot = 0;
+  for (let i = 0; i < sc.shots.length; i++) {
+    if (frac >= sc.shots[i].at) targetShot = i;
+  }
+  if (targetShot !== curShotIdx) {
+    curShotIdx = targetShot;
+    applyShot(sc.shots[targetShot]);
+  }
+});
+
+voiceAudio.addEventListener('ended', () => {
+  if (!isPlaying) return;
+  if (curIdx < SCENES.length - 1) {
+    setTimeout(() => { if (isPlaying) loadScene(curIdx + 1, true); }, 750);
+  } else {
+    isPlaying = false;
+    document.getElementById('btnPlayPause').textContent = '🔁 Tekrar İzle';
+    document.getElementById('progBar').style.width = '100%';
+  }
+});
+
+document.getElementById('btnBigPlay').addEventListener('click', () => {
+  ensureAudioCtx();
+  document.getElementById('startOverlay').classList.add('hidden');
+  loadScene(0, true);
+});
+
+document.getElementById('btnPlayPause').addEventListener('click', () => {
+  ensureAudioCtx();
+  document.getElementById('startOverlay').classList.add('hidden');
+  if (isPlaying) {
+    isPlaying = false;
+    voiceAudio.pause();
+    document.getElementById('btnPlayPause').textContent = '▶ Devam Et';
+  } else {
+    isPlaying = true;
+    document.getElementById('btnPlayPause').textContent = '⏸ Duraklat';
+    if (voiceAudio.ended || !voiceAudio.src) loadScene(0, true);
+    else voiceAudio.play().catch(() => {});
+  }
+});
+
+document.getElementById('btnPrev').addEventListener('click', () => {
+  ensureAudioCtx();
+  document.getElementById('startOverlay').classList.add('hidden');
+  loadScene(curIdx - 1, true);
+});
+document.getElementById('btnNext').addEventListener('click', () => {
+  ensureAudioCtx();
+  document.getElementById('startOverlay').classList.add('hidden');
+  loadScene(curIdx + 1, true);
+});
+document.getElementById('btnBlurToggle').addEventListener('click', (e) => {
+  blurEnabled = !blurEnabled;
+  viewport.classList.toggle('no-blur', !blurEnabled);
+  const curS = SCENES[curIdx].shots[Math.max(0, curShotIdx)];
+  shotStage.style.transform = (blurEnabled && curS && curS.zoom) ? ('scale(' + curS.zoom + ')') : 'scale(1)';
+  e.target.classList.toggle('active-toggle', blurEnabled);
+  e.target.textContent = blurEnabled ? '🎯 Odak Blur: AÇIK' : '🔍 Tam Ekran Net';
+});
+document.getElementById('btnReplayMelody').addEventListener('click', () => {
+  ensureAudioCtx();
+  playDoMiSol();
+});
+document.getElementById('btnMute').addEventListener('click', (e) => {
+  isMuted = !isMuted;
+  voiceAudio.muted = isMuted;
+  e.target.textContent = isMuted ? '🔇 Sessiz' : '🔊 Ses Açık';
+});
+document.querySelectorAll('.spill').forEach(el => {
+  el.addEventListener('click', () => {
+    ensureAudioCtx();
+    document.getElementById('startOverlay').classList.add('hidden');
+    loadScene(parseInt(el.dataset.idx, 10), true);
+  });
+});
+
+// Ilk goruntuyu onizleme olarak yerlestir
+applyShot(SCENES[0].shots[0]);
+</script>
+</body>
+</html>
