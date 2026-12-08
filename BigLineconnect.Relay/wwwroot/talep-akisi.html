@@ -171,6 +171,31 @@
   .callout-title { font-size: 13px; font-weight: 800; color: #fcd34d; margin-bottom: 3px; }
   .callout-desc { font-size: 11.8px; color: #e2e8f0; line-height: 1.42; }
 
+  /* Scene 8: 2-Tier Guarantee Card */
+  .tier-overlay {
+    position: absolute; inset: 0; z-index: 15; display: none; align-items: flex-end; justify-content: center;
+    padding: 16px 20px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(6,10,19,0.08) 0%, rgba(6,10,19,0.78) 65%, rgba(6,10,19,0.95) 100%);
+  }
+  .tier-overlay.show { display: flex; animation: fadeUpTier .45s ease; }
+  @keyframes fadeUpTier { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 920px; }
+  @media (max-width: 720px) { .tier-grid { grid-template-columns: 1fr; } }
+  .tier-card {
+    background: rgba(11, 18, 34, 0.94); border-radius: 14px; padding: 14px 16px;
+    border: 1.5px solid rgba(16,185,129,.55); box-shadow: 0 14px 36px rgba(0,0,0,.6);
+    backdrop-filter: blur(8px);
+  }
+  .tier-card.pro { border-color: rgba(251,191,36,.65); }
+  .tier-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tier-title { font-size: 14px; font-weight: 800; color: #6ee7b7; }
+  .tier-card.pro .tier-title { color: #fcd34d; }
+  .tier-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,.5); }
+  .tier-card.pro .tier-badge { background: rgba(245,158,11,.2); color: #fde68a; border-color: rgba(245,158,11,.55); }
+  .tier-list { list-style: none; font-size: 12px; color: #e2e8f0; line-height: 1.55; }
+  .tier-list li { margin-bottom: 3px; }
+  .tier-note { margin-top: 7px; font-size: 11.2px; color: #94a3b8; border-top: 1px solid rgba(148,163,184,.18); padding-top: 6px; }
+
   /* Start Overlay */
   .start-overlay {
     position: absolute; inset: 0; z-index: 30;
@@ -289,6 +314,35 @@
           <div class="callout-desc" id="calloutDesc">Müşteri ticari yazılımının menüsünden çıkmadan doğrudan B-Connect'i açar.</div>
         </div>
       </div>
+      <!-- Scene 8: 2 Katmanli Guvence Karti -->
+      <div class="tier-overlay" id="tierOverlay">
+        <div class="tier-grid">
+          <div class="tier-card">
+            <div class="tier-head">
+              <div class="tier-title">🟢 B-Connect Uzak Bağlantı</div>
+              <span class="tier-badge">SÜRESİZ ÜCRETSİZ</span>
+            </div>
+            <ul class="tier-list">
+              <li>✅ <b>Süre Sınırsız Uzak Masaüstü</b> + <b>Sınırsız Dosya Transferi</b></li>
+              <li>✅ <b>2.7 MB Kurulumsuz Tek EXE</b> (16 kat daha hafif) + <b>Certum İmza</b></li>
+              <li>✅ <b>Canlı Sohbet</b> + UAC &amp; Kilit Ekranı + Tarayıcıdan Mobil Erişim</li>
+            </ul>
+            <div class="tier-note">🛡️ <b>Güvence:</b> 3 ay sonra müşterileriniz asla ortada kalmaz — uzak bağlantınız süresiz ücretsiz çalışmaya devam eder!</div>
+          </div>
+          <div class="tier-card pro">
+            <div class="tier-head">
+              <div class="tier-title">🟡 B-Connect Bayi Pro &amp; CRM</div>
+              <span class="tier-badge">İLK 3 AY ÜCRETSİZ</span>
+            </div>
+            <ul class="tier-list">
+              <li>⭐ <b>ERP İçinden Resimli Talep</b> + <b>7 Melodi &amp; Türkçe Sesli Uyarı</b></li>
+              <li>⭐ <b>Resmi Hizmet Karnesi</b> + <b>Sınırsız Klasörlü Müşteri Rehberi</b></li>
+              <li>⭐ <b>5 Yıldızlı Müşteri Değerlendirme</b> + <b>İzole /crm Yönetici Paneli</b></li>
+            </ul>
+            <div class="tier-note">💎 <b>Şeffaf Fiyat:</b> Gizli teklifler yerine ayda 1 saatlik destek ücretinden bile ucuz, erişilebilir abonelik!</div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="subtitle-bar" id="subtitleText">
@@ -321,7 +375,7 @@
     <div class="spill" data-idx="4"><span class="snum">SAHNE 5 (Kare 9–10)</span><span class="stitle">📋 Hizmet Karnesi &amp; Rehber</span></div>
     <div class="spill" data-idx="5"><span class="snum">SAHNE 6 (Kare 11)</span><span class="stitle">⭐ Müşteri Değerlendirme</span></div>
     <div class="spill" data-idx="6"><span class="snum">SAHNE 7 (Kare 12–15)</span><span class="stitle">🎵 7 Melodi, Tema &amp; Dil</span></div>
-    <div class="spill" data-idx="7"><span class="snum">SAHNE 8 (Kare 16)</span><span class="stitle">🛡️ Certum &amp; 3 Ay Ücretsiz</span></div>
+    <div class="spill" data-idx="7"><span class="snum">SAHNE 8 (Kare 16)</span><span class="stitle">🛡️ Süresiz Ücretsiz &amp; Pro</span></div>
   </div>
 
   <!-- Interactive Melody Preview Strip -->
@@ -503,10 +557,10 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 8 / 8 — Certum Dijital İmzalı Kurumsal Güç & 3 Ay Ücretsiz',
-    audio: '/audio/gercek_s8.wav?v=real1',
+    badge: 'SAHNE 8 / 8 — Uzak Bağlantı & Dosya Transferi Süresiz Ücretsiz • Bayi Pro CRM 3 Ay Ücretsiz',
+    audio: '/audio/gercek_s8.wav?v=real2',
     onEnterFx: () => playSuccessMelody(),
-    sub: 'Certum dijital imzalı, yerli Native C++ BigLineconnect Enterprise — tüm kurumsal özellikleriyle 3 ay boyunca tamamen ücretsiz!',
+    sub: 'Uzak masaüstü ve sınırsız dosya transferi SÜRESİZ ÜCRETSİZ — yüzlerce müşteriniz asla ortada kalmaz! Resmi Hizmet Karnesi, Melodili Talepler ve Bayi CRM ise ilk 3 ay ücretsiz, sonrasında şeffaf & erişilebilir abonelikle!',
     shots: [
       {
         at: 0.0, num: '16 / 16', img: '/img/akisi/15_kurumsal_bilgi.png',
@@ -654,6 +708,7 @@ function loadScene(idx, autoPlay = true) {
   document.getElementById('progBar').style.width = ((curIdx / SCENES.length) * 100) + '%';
 
   applyShot(sc.shots[0]);
+  const tOv = document.getElementById('tierOverlay'); if (tOv) tOv.classList.toggle('show', curIdx === 7);
   if (sc.onEnterFx) sc.onEnterFx();
 
   voiceAudio.pause();
