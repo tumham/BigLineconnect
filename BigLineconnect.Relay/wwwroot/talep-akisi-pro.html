@@ -300,8 +300,7 @@
     <div class="brand">
       <div class="logo-badge">BC</div>
       <div>
-        <h1>B-Connect — %100 Sinematik Ultra-Odak (Pro) Canlı Destek Sunumu</h1>
-        <p>16 Gerçek Ekran Görüntüsü • Ferah Aydınlık Arka Plan (Hafif Blur) + Parlak Odak • Charon HD Stüdyo Ses • Gerçek Bildirim Melodileri</p>
+        <h1>B-Connect</h1>
       </div>
     </div>
     <div class="nav-links">
@@ -328,7 +327,7 @@
         <span class="shot-counter" id="shotCounter">Kare 1 / 16</span>
         <div class="sound-pill" id="soundPill">
           <span class="eq-bars"><span></span><span></span><span></span><span></span></span>
-          <span id="soundLabel">Charon HD &amp; Melodiler Hazır</span>
+          <span id="soundLabel">Sesli Sunum Hazır</span>
         </div>
       </div>
     </div>
@@ -337,8 +336,7 @@
       <!-- Start Overlay -->
       <div class="start-overlay" id="startOverlay">
         <button class="play-big" id="btnBigPlay" title="Sunumu Başlat">▶</button>
-        <h2>B-Connect Gerçek Arayüz Canlı Sunumu</h2>
-        <p><b>16 gerçek ekran görüntüsü</b> üzerinde arka planı bulanıklaştırıp her aşamanın öne çıkan özelliğini keskin odakla vurgulayan, <b>Charon HD stüdyo sesli</b> ve <b>gerçek bildirim melodili</b> interaktif tanıtım.</p>
+        <h2>B-Connect ile Uzak Masaüstü Bağlantısı Yolculuğuna Hoş Geldiniz</h2>
       </div>
 
       <!-- Real Screenshot Stage -->
@@ -419,7 +417,7 @@
     </div>
 
     <div class="subtitle-bar" id="subtitleText">
-      Başlat butonuna basarak 16 gerçek ekran görüntüsü üzerinden sinematik odak efektli ve Charon HD sesli canlı sunumu izleyin.
+      
     </div>
 
     <div class="controls">
@@ -432,7 +430,7 @@
         </div>
         <div class="ctrl-right">
           <button class="cbtn active-toggle" id="btnBlurToggle">🎯 Odak Blur: AÇIK</button>
-          <button class="cbtn" id="btnReplayMelody">🎵 Do-Mi-Sol Çal</button>
+          <button class="cbtn" id="btnReplayMelody">🎵 Tatlı Melodiyi Çal</button>
           <button class="cbtn" id="btnMute">🔊 Ses Açık</button>
         </div>
       </div>
@@ -443,7 +441,7 @@
   <div class="scene-pills" id="scenePills">
     <div class="spill active" data-idx="0"><span class="snum">SAHNE 1 (Kare 1–2)</span><span class="stitle">🚀 ERP İçinden Tek Tık</span></div>
     <div class="spill" data-idx="1"><span class="snum">SAHNE 2 (Kare 3)</span><span class="stitle">📷 Resimli Acil Talep</span></div>
-    <div class="spill" data-idx="2"><span class="snum">SAHNE 3 (Kare 4–5)</span><span class="stitle">🔔 Do-Mi-Sol &amp; Sağ Tık</span></div>
+    <div class="spill" data-idx="2"><span class="snum">SAHNE 3 (Kare 4–5)</span><span class="stitle">🔔 Tatlı Melodi &amp; Sağ Tık</span></div>
     <div class="spill" data-idx="3"><span class="snum">SAHNE 4 (Kare 6–8)</span><span class="stitle">✅ Çözüm &amp; CRM Geçmiş</span></div>
     <div class="spill" data-idx="4"><span class="snum">SAHNE 5 (Kare 9–10)</span><span class="stitle">📋 Hizmet Karnesi &amp; Rehber</span></div>
     <div class="spill" data-idx="5"><span class="snum">SAHNE 6 (Kare 11)</span><span class="stitle">⭐ Müşteri Değerlendirme</span></div>
@@ -458,7 +456,7 @@
       <p>Uygulama içindeki gerçek nota frekanslarıyla sentezlenmiş bildirim melodileri:</p>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="mbtn" onclick="playDoMiSol()">🔔 Do-Mi-Sol (Parlak)</button>
+      <button class="mbtn" onclick="playDoMiSol()">🔔 Tatlı Bildirim Melodisi</button>
       <button class="mbtn" onclick="playSweetMarimba()">🎹 Tatlı Marimba</button>
       <button class="mbtn" onclick="playUrgentMelody()">🚨 Acil Öncelik Zili</button>
       <button class="mbtn" onclick="playSuccessMelody()">⭐ 5 Yıldız Başarı</button>
@@ -508,18 +506,18 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 3 / 9 — Do-Mi-Sol Melodisiyle Uzmana Düşüş & Güç Menüsü',
-    audio: '/audio/gercek_s3.wav?v=real1',
+    badge: 'SAHNE 3 / 9 — Tatlı Melodiyle Uzmana Düşüş & Güç Menüsü',
+    audio: '/audio/gercek_s3.wav?v=real2',
     delayAudioMs: 950,
     onEnterFx: () => playDoMiSol(),
-    sub: 'Tatlı Do-Mi-Sol melodisi çalar! #9928 ACİL [RESİMLİ] talep uzmanın ekranına düşer; sağ tıkla Bağlan, Hata Resmini Gör, Excel veya WhatsApp ile paylaş!',
+    sub: 'Tatlı bildirim melodisi çalar! #9928 ACİL [RESİMLİ] talep uzmanın ekranına düşer; sağ tıkla Bağlan, Hata Resmini Gör, Excel veya WhatsApp ile paylaş!',
     shots: [
       {
         at: 0.0, num: '4 / 16', img: '/img/akisi/04_uzmana_dustu.png',
         box: { l: 57, t: 22, w: 42, h: 12 }, color: 'rose', zoom: 1.22, origin: '78% 28%',
         callPos: { l: 6, t: 22 },
-        title: '🔔 Do-Mi-Sol Melodisi & ACİL #9928',
-        desc: 'Sol alttaki logda "Do-Mi-Sol sesli uyarısı verildi" görünür; kırmızı ACİL resimli talep anında düşer!'
+        title: '🔔 Tatlı Melodi & ACİL #9928',
+        desc: 'Tatlı bildirim melodisi eşliğinde kırmızı ACİL resimli talep anında uzmanın ekranına düşer!'
       },
       {
         at: 0.45, num: '5 / 16', img: '/img/akisi/05_uzman_sag_tik.jpg',
@@ -697,7 +695,7 @@ function flashSoundPill(text, ms = 1700) {
   clearTimeout(soundPill._t);
   soundPill._t = setTimeout(() => {
     soundPill.classList.remove('active');
-    soundLabel.textContent = 'Charon HD & Melodiler Hazır';
+    soundLabel.textContent = 'Sesli Sunum Hazır';
   }, ms);
 }
 
@@ -726,7 +724,7 @@ function playBellTone(freq, startOffset, dur, vol = 0.16) {
 
 // B-Connect Gercek Do-Mi-Sol (C6 -> E6 -> G6)
 function playDoMiSol() {
-  flashSoundPill('🔔 Do-Mi-Sol Bildirim Melodisi Çalıyor...', 1700);
+  flashSoundPill('🔔 Tatlı Bildirim Melodisi Çalıyor...', 1700);
   playBellTone(1046, 0.00, 0.34, 0.17);
   playBellTone(1318, 0.16, 0.36, 0.17);
   playBellTone(1568, 0.34, 0.56, 0.18);
