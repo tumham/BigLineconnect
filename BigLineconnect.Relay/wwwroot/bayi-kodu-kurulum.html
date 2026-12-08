@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B-Connect | Bayi Kodu &amp; Müşteri Talep Eşleşme Rehberi</title>
+<style>
+  :root {
+    --bg: #060a13;
+    --panel: #0f172a;
+    --border: rgba(148,163,184,.2);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --emerald: #10b981;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #102040 0%, var(--bg) 58%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px 14px 44px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo-badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b, #10b981);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #06101c;
+    box-shadow: 0 6px 22px rgba(245,158,11,.35);
+  }
+  .brand h1 { font-size: 18px; font-weight: 800; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn {
+    text-decoration: none; color: #e2e8f0; font-size: 12.5px; font-weight: 600;
+    padding: 8px 13px; border-radius: 10px; background: rgba(30,41,59,.78);
+    border: 1px solid var(--border); transition: .2s;
+  }
+  .nav-btn:hover { background: rgba(56,189,248,.18); border-color: var(--cyan); color: #fff; }
+  .nav-btn.primary { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; color: #fff; }
+
+  .cinema {
+    background: #080e1c;
+    border: 1px solid rgba(56,189,248,.28);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 26px 70px rgba(0,0,0,.62);
+  }
+  .stage-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 11px 18px; background: rgba(15,23,42,.95); border-bottom: 1px solid var(--border);
+  }
+  .scene-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #38bdf8; }
+  .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:.5} }
+
+  .viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 640px;
+    background: #04070f;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .shot-stage {
+    position: relative; height: 100%; max-width: 100%;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: opacity .35s ease;
+  }
+  .shot-stage.entering { opacity: 0; }
+  .shot-bg {
+    display: block; max-height: 100%; max-width: 100%; width: auto; height: 100%;
+    object-fit: contain; filter: blur(1.4px) brightness(0.75); transition: filter .4s ease;
+  }
+  .shot-sharp {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    transition: clip-path .6s cubic-bezier(.22,1,.36,1); pointer-events: none;
+  }
+  .spot-ring {
+    position: absolute; border-radius: 12px; border: 3px solid #fbbf24;
+    box-shadow: 0 0 0 5px rgba(251,191,36,.28), 0 0 42px rgba(251,191,36,.75);
+    pointer-events: none; transition: .6s cubic-bezier(.22,1,.36,1);
+  }
+  .spot-ring.emerald { border-color: #34d399; box-shadow: 0 0 0 5px rgba(16,185,129,.28), 0 0 42px rgba(16,185,129,.75); }
+  .spot-ring.cyan { border-color: #38bdf8; box-shadow: 0 0 0 5px rgba(56,189,248,.28), 0 0 42px rgba(56,189,248,.75); }
+
+  .callout {
+    position: absolute; z-index: 10; max-width: 340px;
+    background: rgba(9, 15, 30, 0.95); border: 1.5px solid rgba(251,191,36,.75);
+    border-radius: 12px; padding: 10px 14px; box-shadow: 0 12px 34px rgba(0,0,0,.65);
+    transition: .6s cubic-bezier(.22,1,.36,1); pointer-events: none;
+  }
+  .callout-title { font-size: 13px; font-weight: 800; color: #fcd34d; margin-bottom: 3px; }
+  .callout-desc { font-size: 11.8px; color: #e2e8f0; line-height: 1.42; }
+
+  .start-overlay {
+    position: absolute; inset: 0; z-index: 30;
+    background: radial-gradient(circle at center, rgba(10,18,36,.86), rgba(4,7,15,.96));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; backdrop-filter: blur(7px);
+  }
+  .start-overlay.hidden { display: none; }
+  .play-big {
+    width: 86px; height: 86px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #f59e0b, #10b981); color: #06101c; font-size: 34px;
+    display: flex; align-items: center; justify-content: center; padding-left: 5px;
+    box-shadow: 0 0 0 14px rgba(245,158,11,.16), 0 16px 40px rgba(16,185,129,.42);
+    transition: .25s; margin-bottom: 18px;
+  }
+  .play-big:hover { transform: scale(1.07); }
+  .start-overlay h2 { font-size: 23px; font-weight: 800; margin-bottom: 8px; }
+  .start-overlay p { max-width: 580px; color: #cbd5e1; font-size: 14px; line-height: 1.55; }
+
+  .subtitle-bar {
+    padding: 13px 20px; background: rgba(7,11,20,.95); border-top: 1px solid var(--border);
+    min-height: 56px; display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 14px; color: #f1f5f9; line-height: 1.45;
+  }
+  .controls { padding: 12px 18px 16px; background: #0d1526; border-top: 1px solid var(--border); }
+  .prog-wrap { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  .prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #10b981, #38bdf8); transition: width .2s linear; }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ctrl-left, .ctrl-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cbtn {
+    background: #1e293b; color: #f8fafc; border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .2s;
+  }
+  .cbtn:hover { background: #334155; }
+  .cbtn.play { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; }
+
+  .scene-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  @media (max-width: 720px) { .scene-pills { grid-template-columns: repeat(2, 1fr); } }
+  .spill {
+    background: rgba(15,23,42,.88); border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 12px; cursor: pointer; text-align: left; color: var(--muted); transition: .2s;
+  }
+  .spill:hover { border-color: var(--cyan); color: #fff; }
+  .spill.active { background: rgba(245,158,11,.14); border-color: var(--amber); color: #fff; }
+  .spill .snum { font-size: 10.5px; font-weight: 800; color: var(--amber); display: block; margin-bottom: 2px; }
+  .spill .stitle { font-size: 12.5px; font-weight: 700; }
+
+  .guide-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px;
+  }
+  @media (max-width: 720px) { .guide-cards { grid-template-columns: 1fr; } }
+  .gcard {
+    background: rgba(15,23,42,.88); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+  }
+  .gcard h3 { font-size: 14.5px; color: #6ee7b7; margin-bottom: 8px; }
+  .gcard.cust h3 { color: #fcd34d; }
+  .gcard ol { padding-left: 18px; font-size: 12.8px; color: #cbd5e1; line-height: 1.65; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo-badge">BC</div>
+      <div>
+        <h1>B-Connect — Bayi Kodu &amp; Müşteri Talep Eşleşme Rehberi</h1>
+        <p>Müşterinizin Açtığı Destek Talebi Yalnızca Sizin Bayinize Nasıl Düşer? (10 Saniyelik Kurulum)</p>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a class="nav-btn" href="/talep-akisi-pro.html">🎬 Ana Tanıtım Videosu</a>
+      <a class="nav-btn" href="/crm" target="_blank">🌐 /crm Paneli</a>
+      <a class="nav-btn primary" href="/basla.html">🚀 Hemen Başla</a>
+    </div>
+  </div>
+
+  <div class="cinema">
+    <div class="stage-header">
+      <div class="scene-tag"><span class="live-dot"></span> <span id="sceneBadge">ADIM 1 / 4 — Bayi Tarafı: Bayi Kodunuzu Tanımlayın</span></div>
+      <span style="font-size:12px;color:#94a3b8;font-weight:700;">🔒 %100 İzole Bayi Havuzu</span>
+    </div>
+
+    <div class="viewport">
+      <div class="start-overlay" id="startOverlay">
+        <button class="play-big" id="btnBigPlay">▶</button>
+        <h2>Bayi Kodu &amp; Müşteri Talep Eşleşmesi Nasıl Çalışır?</h2>
+        <p>Bayinin yapacağı 10 saniyelik <b>Bayi Kodu / Kanal</b> ayarı ve müşterinin <b>Hedef Bayi Kodu</b> girişiyle taleplerin yalnızca sizin ekibinize düşmesini adım adım izleyin.</p>
+      </div>
+
+      <div class="shot-stage" id="shotStage">
+        <img class="shot-bg" id="imgBg" src="/img/akisi/17_bayi_kodu.png" alt="Arka Plan">
+        <img class="shot-sharp" id="imgSharp" src="/img/akisi/17_bayi_kodu.png" alt="Odak">
+        <div class="spot-ring" id="spotRing"></div>
+        <div class="callout" id="calloutBox">
+          <div class="callout-title" id="calloutTitle">🔑 1. Bayi Kodu Tanımlama</div>
+          <div class="callout-desc" id="calloutDesc">Lisans penceresinden firmanıza özel Bayi Kodunu yazıp Kaydet butonuna basın.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subtitle-bar" id="subtitleText"></div>
+
+    <div class="controls">
+      <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+      <div class="ctrl-row">
+        <div class="ctrl-left">
+          <button class="cbtn" id="btnPrev">⏮ Önceki</button>
+          <button class="cbtn play" id="btnPlayPause">▶ Oynat</button>
+          <button class="cbtn" id="btnNext">Sonraki ⏭</button>
+        </div>
+        <div class="ctrl-right">
+          <button class="cbtn" id="btnMute">🔊 Ses Açık</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-pills">
+    <div class="spill active" data-idx="0"><span class="snum">ADIM 1 (BAYİ)</span><span class="stitle">🔑 Bayi Kodunu Yaz &amp; Kaydet</span></div>
+    <div class="spill" data-idx="1"><span class="snum">ADIM 2 (BAYİ)</span><span class="stitle">🎯 Kanal / Uzman Filtresi</span></div>
+    <div class="spill" data-idx="2"><span class="snum">ADIM 3 (MÜŞTERİ)</span><span class="stitle">📨 Hedef Bayi Kodu Girişi</span></div>
+    <div class="spill" data-idx="3"><span class="snum">ADIM 4 (SONUÇ)</span><span class="stitle">🔔 %100 İzole Canlı Bildirim</span></div>
+  </div>
+
+  <!-- Yazılı Hızlı Özet Kartları -->
+  <div class="guide-cards">
+    <div class="gcard">
+      <h3>🏢 Bayinin Yapacakları (Sadece 1 Kez)</h3>
+      <ol>
+        <li>B-Connect üst barından yeşil <b>🔑 Lisans</b> butonuna tıklayın.</li>
+        <li><b>Bayi Kodu</b> alanına firmanıza özel kısa kodunuzu yazın (örn: <code>BIGUS</code>, <code>ANKARA06</code>).</li>
+        <li><b>Kanal / Uzman</b> kutusunu <b>boş bırakırsanız</b> tüm talepler gelir; <i>Muhasebe / Ahmet</i> gibi bir birim yazarsanız yalnızca genel + kendi biriminize açılan talepler çalar.</li>
+        <li>Yeşil <b>💾 Kaydet</b> butonuna basın — hepsi bu kadar!</li>
+      </ol>
+    </div>
+    <div class="gcard cust">
+      <h3>👤 Müşterinin Yapacakları (Sadece İlk Seferde)</h3>
+      <ol>
+        <li>B-Connect ekranından <b>Destek İste / Sorun Bildir</b> butonuna tıklar.</li>
+        <li><b>Hedef Bayi / Destek Kodu</b> kutusuna bayisinin verdiği kodu (örn: <code>BIGUS</code>) yazar — sonraki açılışlarda otomatik hatırlanır!</li>
+        <li>İsterse alttan <b>İlgili Birim / Departman veya Uzman</b> seçer ve <b>✔ Talebi Gönder</b> der.</li>
+        <li>Talep <b>%100 izole</b> olarak yalnızca o Bayi Koduna sahip uzmanlara tatlı melodiyle düşer!</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<audio id="voiceAudio" preload="auto"></audio>
+
+<script>
+const SCENES = [
+  {
+    badge: 'ADIM 1 / 4 — Bayi Tarafı: Lisans Menüsünden Bayi Kodunu Kaydet',
+    audio: '/audio/kod_s1.wav?v=1',
+    sub: 'Bayi uzmanı üst bardaki Lisans butonuna tıklar, Bayi Kodu kutusuna firmanın özgün kodunu (örn: BIGUS) yazıp Kaydet der.',
+    img: '/img/akisi/17_bayi_kodu.png',
+    box: { l: 4, t: 21, w: 35, h: 15 }, color: 'emerald',
+    callPos: { l: 42, t: 40 },
+    title: '🔑 Bayi Kodu (İzole Havuz Anahtarı)',
+    desc: 'Her bayi kendi kısa kodunu yazar ve yeşil Kaydet butonuna basar. Tüm talepler bu kodla eşleşir!'
+  },
+  {
+    badge: 'ADIM 2 / 4 — Bayi Tarafı: İsteğe Bağlı Kanal / Uzman Filtresi',
+    audio: '/audio/kod_s2.wav?v=1',
+    sub: 'Kanal / Uzman kutusu boş bırakılırsa bayiye gelen TÜM talepler çalar; birim/isim yazılırsa yalnızca genel + o birime açılan talepler gelir.',
+    img: '/img/akisi/17_bayi_kodu.png',
+    box: { l: 37, t: 21, w: 56, h: 15 }, color: 'cyan',
+    callPos: { l: 6, t: 42 },
+    title: '🎯 Kanal / Uzman Filtresi (Boş = Tümü)',
+    desc: 'Büyük ekiplerde her uzman kendi departmanını veya adını yazarak sadece ilgili çağrılarda uyarı alabilir.'
+  },
+  {
+    badge: 'ADIM 3 / 4 — Müşterinin Yapacakları: Hedef Bayi Kodu & Birim Seçimi',
+    audio: '/audio/kod_s3.wav?v=1',
+    sub: 'Müşteri sadece ilk seferde Hedef Bayi / Destek Kodu kutusuna bayisinin kodunu yazar (otomatik hatırlanır), isterse birim seçip Talebi Gönder der.',
+    img: '/img/akisi/18_musteri_hedef_bayi.png',
+    box: { l: 50, t: 31, w: 46, h: 11 }, color: '',
+    callPos: { l: 4, t: 46 },
+    title: '📨 Hedef Bayi / Destek Kodu (Müşteri)',
+    desc: 'Müşteri bayisinin verdiği kodu bir kez yazar; B-Connect hafızasında tutar ve tek tıkla doğru bayiye iletir!'
+  },
+  {
+    badge: 'ADIM 4 / 4 — %100 İzole Eşleşme & Tatlı Melodili Canlı Bildirim',
+    audio: '/audio/kod_s4.wav?v=1',
+    sub: 'Bayi Kodu ile Hedef Bayi Kodu eşleştiği an talep tatlı melodiyle yalnızca sizin uzmanlarınıza düşer — başka hiçbir bayi asla göremez!',
+    img: '/img/akisi/04_uzmana_dustu.png',
+    box: { l: 57, t: 22, w: 42, h: 12 }, color: 'emerald',
+    callPos: { l: 6, t: 22 },
+    title: '🔔 Yalnızca Sizin Bayinize Düşer!',
+    desc: 'Başka hiçbir bayi sizin müşterinizin talebini göremez. Tatlı melodi çalar, tek tıkla bağlanırsınız!'
+  }
+];
+
+let curIdx = 0, isPlaying = false, isMuted = false, audioCtx = null;
+const voiceAudio = document.getElementById('voiceAudio');
+const shotStage = document.getElementById('shotStage');
+const imgBg = document.getElementById('imgBg');
+const imgSharp = document.getElementById('imgSharp');
+const spotRing = document.getElementById('spotRing');
+const calloutBox = document.getElementById('calloutBox');
+
+function playSweetChime() {
+  if (isMuted) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  [1046, 1318, 1568].forEach((freq, i) => {
+    const now = audioCtx.currentTime + i * 0.15;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.16, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + 0.45);
+  });
+}
+
+function loadScene(idx, autoPlay = true) {
+  curIdx = (idx + SCENES.length) % SCENES.length;
+  const sc = SCENES[curIdx];
+  document.querySelectorAll('.spill').forEach((el, i) => el.classList.toggle('active', i === curIdx));
+  document.getElementById('sceneBadge').textContent = sc.badge;
+  document.getElementById('subtitleText').textContent = sc.sub;
+  document.getElementById('progBar').style.width = ((curIdx / SCENES.length) * 100) + '%';
+
+  if (imgBg.getAttribute('src') !== sc.img) {
+    shotStage.classList.add('entering');
+    imgBg.src = sc.img; imgSharp.src = sc.img;
+    setTimeout(() => shotStage.classList.remove('entering'), 50);
+  }
+  const b = sc.box;
+  imgSharp.style.clipPath = `inset(${b.t}% ${Math.max(0,100-b.l-b.w)}% ${Math.max(0,100-b.t-b.h)}% ${b.l}% round 12px)`;
+  spotRing.className = 'spot-ring' + (sc.color ? ' ' + sc.color : '');
+  spotRing.style.left = b.l + '%'; spotRing.style.top = b.t + '%';
+  spotRing.style.width = b.w + '%'; spotRing.style.height = b.h + '%';
+  document.getElementById('calloutTitle').textContent = sc.title;
+  document.getElementById('calloutDesc').textContent = sc.desc;
+  calloutBox.style.left = sc.callPos.l + '%'; calloutBox.style.top = sc.callPos.t + '%';
+
+  if (curIdx === 3) playSweetChime();
+
+  voiceAudio.pause();
+  voiceAudio.src = sc.audio;
+  voiceAudio.muted = isMuted;
+  if (autoPlay) {
+    isPlaying = true;
+    document.getElementById('btnPlayPause').textContent = '⏸ Duraklat';
+    setTimeout(() => { if (isPlaying) voiceAudio.play().catch(()=>{}); }, curIdx === 3 ? 850 : 250);
+  }
+}
+
+voiceAudio.addEventListener('timeupdate', () => {
+  if (!voiceAudio.duration) return;
+  document.getElementById('progBar').style.width = (((curIdx + voiceAudio.currentTime / voiceAudio.duration) / SCENES.length) * 100).toFixed(1) + '%';
+});
+voiceAudio.addEventListener('ended', () => {
+  if (!isPlaying) return;
+  if (curIdx < SCENES.length - 1) setTimeout(() => { if (isPlaying) loadScene(curIdx + 1, true); }, 700);
+  else { isPlaying = false; document.getElementById('btnPlayPause').textContent = '🔁 Tekrar İzle'; document.getElementById('progBar').style.width = '100%'; }
+});
+
+document.getElementById('btnBigPlay').addEventListener('click', () => { document.getElementById('startOverlay').classList.add('hidden'); loadScene(0, true); });
+document.getElementById('btnPlayPause').addEventListener('click', () => {
+  document.getElementById('startOverlay').classList.add('hidden');
+  if (isPlaying) { isPlaying = false; voiceAudio.pause(); document.getElementById('btnPlayPause').textContent = '▶ Devam Et'; }
+  else { isPlaying = true; document.getElementById('btnPlayPause').textContent = '⏸ Duraklat'; if (voiceAudio.ended || !voiceAudio.src) loadScene(0, true); else voiceAudio.play().catch(()=>{}); }
+});
+document.getElementById('btnPrev').addEventListener('click', () => { document.getElementById('startOverlay').classList.add('hidden'); loadScene(curIdx - 1, true); });
+document.getElementById('btnNext').addEventListener('click', () => { document.getElementById('startOverlay').classList.add('hidden'); loadScene(curIdx + 1, true); });
+document.getElementById('btnMute').addEventListener('click', (e) => { isMuted = !isMuted; voiceAudio.muted = isMuted; e.target.textContent = isMuted ? '🔇 Sessiz' : '🔊 Ses Açık'; });
+document.querySelectorAll('.spill').forEach(el => el.addEventListener('click', () => { document.getElementById('startOverlay').classList.add('hidden'); loadScene(parseInt(el.dataset.idx, 10), true); }));
+
+loadScene(0, false);
+</script>
+</body>
+</html>

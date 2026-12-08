@@ -304,6 +304,7 @@
       </div>
     </div>
     <div class="nav-links">
+      <a class="nav-btn" href="/bayi-kodu-kurulum.html" style="border-color:rgba(245,158,11,.55);color:#fde68a;">🔑 Bayi Kodu Rehberi</a>
       <a class="nav-btn" href="/bayi-egitim.html">🎓 Bayi Eğitim</a>
       <a class="nav-btn" href="/crm-egitim.html">📊 CRM Akademi</a>
       <a class="nav-btn" href="/crm" target="_blank">🌐 /crm Paneli</a>
@@ -322,7 +323,7 @@
 
   <div class="cinema">
     <div class="stage-header">
-      <div class="scene-tag"><span class="live-dot"></span> <span id="sceneBadge">SAHNE 1 / 9 — ERP İçinden Tek Tıkla B-Connect Açılışı</span></div>
+      <div class="scene-tag"><span class="live-dot"></span> <span id="sceneBadge">SAHNE 1 / 10 — ERP İçinden Tek Tıkla B-Connect Açılışı</span></div>
       <div class="hdr-right">
         <span class="shot-counter" id="shotCounter">Kare 1 / 16</span>
         <div class="sound-pill" id="soundPill">
@@ -439,15 +440,16 @@
 
   <!-- 8 Scene Selector Pills -->
   <div class="scene-pills" id="scenePills">
-    <div class="spill active" data-idx="0"><span class="snum">SAHNE 1 (Kare 1–2)</span><span class="stitle">🚀 ERP İçinden Tek Tık</span></div>
-    <div class="spill" data-idx="1"><span class="snum">SAHNE 2 (Kare 3)</span><span class="stitle">📷 Resimli Acil Talep</span></div>
-    <div class="spill" data-idx="2"><span class="snum">SAHNE 3 (Kare 4–5)</span><span class="stitle">🔔 Tatlı Melodi &amp; Sağ Tık</span></div>
-    <div class="spill" data-idx="3"><span class="snum">SAHNE 4 (Kare 6–8)</span><span class="stitle">✅ Çözüm &amp; CRM Geçmiş</span></div>
-    <div class="spill" data-idx="4"><span class="snum">SAHNE 5 (Kare 9–10)</span><span class="stitle">📋 Hizmet Karnesi &amp; Rehber</span></div>
-    <div class="spill" data-idx="5"><span class="snum">SAHNE 6 (Kare 11)</span><span class="stitle">⭐ Müşteri Değerlendirme</span></div>
-    <div class="spill" data-idx="6"><span class="snum">SAHNE 7 (Kare 12–15)</span><span class="stitle">🎵 7 Melodi, Tema &amp; Dil</span></div>
-    <div class="spill" data-idx="7"><span class="snum">SAHNE 8 (Kare 16)</span><span class="stitle">🛡️ Süresiz Ücretsiz &amp; Pro</span></div>
-    <div class="spill" data-idx="8" style="border-color:rgba(16,185,129,.55);"><span class="snum" style="color:#34d399;">SAHNE 9 (LİNKLER)</span><span class="stitle">🚀 İndir, Play Store &amp; Web</span></div>
+    <div class="spill active" data-idx="0"><span class="snum">SAHNE 1</span><span class="stitle">🚀 ERP İçinden Tek Tık</span></div>
+    <div class="spill" data-idx="1" style="border-color:rgba(245,158,11,.45);"><span class="snum">SAHNE 2 (KURULUM)</span><span class="stitle">🔑 Bayi Kodu &amp; Eşleşme</span></div>
+    <div class="spill" data-idx="2"><span class="snum">SAHNE 3 (Kare 3)</span><span class="stitle">📷 Resimli Acil Talep</span></div>
+    <div class="spill" data-idx="3"><span class="snum">SAHNE 4 (Kare 4–5)</span><span class="stitle">🔔 Tatlı Melodi &amp; Sağ Tık</span></div>
+    <div class="spill" data-idx="4"><span class="snum">SAHNE 5 (Kare 6–8)</span><span class="stitle">✅ Çözüm &amp; CRM Geçmiş</span></div>
+    <div class="spill" data-idx="5"><span class="snum">SAHNE 6 (Kare 9–10)</span><span class="stitle">📋 Hizmet Karnesi &amp; Rehber</span></div>
+    <div class="spill" data-idx="6"><span class="snum">SAHNE 7 (Kare 11)</span><span class="stitle">⭐ Müşteri Değerlendirme</span></div>
+    <div class="spill" data-idx="7"><span class="snum">SAHNE 8 (Kare 12–15)</span><span class="stitle">🎵 7 Melodi, Tema &amp; Dil</span></div>
+    <div class="spill" data-idx="8"><span class="snum">SAHNE 9 (Kare 16)</span><span class="stitle">🛡️ Süresiz Ücretsiz &amp; Pro</span></div>
+    <div class="spill" data-idx="9" style="border-color:rgba(16,185,129,.55);"><span class="snum" style="color:#34d399;">SAHNE 10 (LİNKLER)</span><span class="stitle">🚀 İndir, Play Store &amp; Web</span></div>
   </div>
   <!-- Interactive Melody Preview Strip -->
   <div class="melody-box">
@@ -471,7 +473,7 @@
 // box: { l, t, w, h } yuzde (%) olarak odaklanacak gercek alan
 const SCENES = [
   {
-    badge: 'SAHNE 1 / 9 — ERP İçinden Tek Tıkla B-Connect Açılışı',
+    badge: 'SAHNE 1 / 10 — ERP İçinden Tek Tıkla B-Connect Açılışı',
     audio: '/audio/gercek_s1.wav?v=real1',
     sub: 'Müşteriniz ticari yazılımının sol menüsünden tek tıkla "Uzmandan Destek Al (B-CONNECT)" seçeneğine basar; B-Connect kurulumsuz anında açılır.',
     shots: [
@@ -492,7 +494,28 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 2 / 9 — Ekran Görüntülü Acil Destek Talebi Oluşturma',
+    badge: 'SAHNE 2 / 10 — Bayi Kodu & Müşteri Eşleşmesi (%100 İzole Havuz)',
+    audio: '/audio/gercek_s_kod.wav?v=1',
+    sub: 'Bayi Lisans menüsünden kendi Bayi Kodunu ve isteğe bağlı Kanal filtresini kaydeder; müşteri ilk seferde Hedef Bayi Kodunu yazar — tüm talepler %100 izole yalnızca o bayiye düşer!',
+    shots: [
+      {
+        at: 0.0, num: '3 / 18', img: '/img/akisi/17_bayi_kodu.png',
+        box: { l: 4, t: 21, w: 89, h: 15 }, color: 'emerald', zoom: 1.0, origin: '50% 50%',
+        callPos: { l: 6, t: 42 },
+        title: '🔑 Bayi Tarafı: Bayi Kodu & Kanal Ayarı',
+        desc: 'Bayi kendi özgün kodunu (örn: BIGUS) ve isterse Kanal/Uzman filtresini yazıp Kaydet der.'
+      },
+      {
+        at: 0.52, num: '4 / 18', img: '/img/akisi/18_musteri_hedef_bayi.png',
+        box: { l: 50, t: 31, w: 46, h: 11 }, color: '', zoom: 1.0, origin: '50% 50%',
+        callPos: { l: 4, t: 46 },
+        title: '📨 Müşteri Tarafı: Hedef Bayi Kodu',
+        desc: 'Müşteri bayisinin kodunu bir kez yazar (hafızada kalır) — talebi yalnızca o bayiye düşer!'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 3 / 10 — Ekran Görüntülü Acil Destek Talebi Oluşturma',
     audio: '/audio/gercek_s2.wav?v=real1',
     sub: 'Müşteri firma adını, önceliği (ACİL) ve sorununu yazar; "Ekranı Yakala" ile hata görüntüsünü tek tıkla ekleyip Hedef Bayi Koduna gönderir.',
     shots: [
@@ -506,7 +529,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 3 / 9 — Tatlı Melodiyle Uzmana Düşüş & Güç Menüsü',
+    badge: 'SAHNE 4 / 10 — Tatlı Melodiyle Uzmana Düşüş & Güç Menüsü',
     audio: '/audio/gercek_s3.wav?v=real2',
     delayAudioMs: 950,
     onEnterFx: () => playDoMiSol(),
@@ -529,7 +552,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 4 / 9 — Çözüm Notu, Süre Kaydı & CRM Geçmişine Aktarım',
+    badge: 'SAHNE 5 / 10 — Çözüm Notu, Süre Kaydı & CRM Geçmişine Aktarım',
     audio: '/audio/gercek_s4.wav?v=real1',
     sub: 'Uzman Berivan YILDIZ 7 dakikada sorunu çözer, detaylı çözüm notunu yazıp CRM’e kaydeder; tüm kayıtlar CRM Geçmiş sekmesine anında işlenir.',
     shots: [
@@ -557,7 +580,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 5 / 9 — Resmi Hizmet Karnesi & Firma Bazlı Müşteri Rehberi',
+    badge: 'SAHNE 6 / 10 — Resmi Hizmet Karnesi & Firma Bazlı Müşteri Rehberi',
     audio: '/audio/gercek_s5.wav?v=real1',
     sub: 'Tek tıkla Resmi Uzaktan Destek & Bakım Hizmet Karnesi hazırlanır; Rehber sekmesinde tüm müşterilerin cihazları klasörlü ağaçta elinizin altındadır.',
     shots: [
@@ -578,7 +601,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 6 / 9 — Müşteri "Taleplerim" Analizi & 5 Yıldızlı Değerlendirme',
+    badge: 'SAHNE 7 / 10 — Müşteri "Taleplerim" Analizi & 5 Yıldızlı Değerlendirme',
     audio: '/audio/gercek_s6.wav?v=real1',
     sub: 'Müşteri üstteki canlı özet analiz bandını izler, altın "⭐ Değerlendir" butonuyla yıldız ve yorumunu doğrudan yöneticilere (/crm → Müşteri Memnuniyeti) iletir.',
     shots: [
@@ -592,7 +615,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 7 / 9 — 7 Farklı Melodi, Tasarım Modları, Diller & Temalar',
+    badge: 'SAHNE 8 / 10 — 7 Farklı Melodi, Tasarım Modları, Diller & Temalar',
     audio: '/audio/gercek_s7.wav?v=real1',
     onEnterFx: () => playSweetMarimba(),
     sub: '7 farklı bildirim melodisi & Türkçe sesli uyarı, 2 farklı panel tasarımı, Türkçe/İngilizce dil desteği ve 4+ kurumsal tema ile tam özelleştirme!',
@@ -628,7 +651,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 8 / 9 — Uzak Bağlantı & Dosya Transferi Süresiz Ücretsiz • Bayi Pro CRM 3 Ay Ücretsiz',
+    badge: 'SAHNE 9 / 10 — Uzak Bağlantı & Dosya Transferi Süresiz Ücretsiz • Bayi Pro CRM 3 Ay Ücretsiz',
     audio: '/audio/gercek_s8.wav?v=real3',
     onEnterFx: () => playSuccessMelody(),
     sub: 'Uzak masaüstü, sınırsız dosya transferi ve 7 melodi SÜRESİZ ÜCRETSİZ! 5 Yıldızlı Müşteri Değerlendirme, Resmi Hizmet Karnesi, Sınırsız Rehber ve İzole /crm ise ilk 3 ay ücretsiz, sonrasında Aylık 150 TL + KDV (Yıllık alınır.)!',
@@ -643,7 +666,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 9 / 9 — Hemen İndirin & Tüm Platformlardan Bağlanın',
+    badge: 'SAHNE 10 / 10 — Hemen İndirin & Tüm Platformlardan Bağlanın',
     audio: '/audio/gercek_s9.wav?v=real1',
     onEnterFx: () => playDoMiSol(),
     sub: 'Bulunduğunuz cihaza göre Windows EXE indirin, Google Play Store’dan Android uygulamasını kurun veya iPhone/Android tarayıcısından kurulumsuz bağlanın!',
@@ -796,8 +819,8 @@ function loadScene(idx, autoPlay = true) {
   document.getElementById('progBar').style.width = ((curIdx / SCENES.length) * 100) + '%';
 
   applyShot(sc.shots[0]);
-  const tOv = document.getElementById('tierOverlay'); if (tOv) tOv.classList.toggle('show', curIdx === 7);
-  const s9Ov = document.getElementById('scene9Overlay'); if (s9Ov) s9Ov.classList.toggle('show', curIdx === 8);
+  const tOv = document.getElementById('tierOverlay'); if (tOv) tOv.classList.toggle('show', curIdx === 8);
+  const s9Ov = document.getElementById('scene9Overlay'); if (s9Ov) s9Ov.classList.toggle('show', curIdx === 9);
   if (sc.onEnterFx) sc.onEnterFx();
 
   voiceAudio.pause();
