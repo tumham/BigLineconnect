@@ -171,6 +171,33 @@
   .callout-title { font-size: 13px; font-weight: 800; color: #fcd34d; margin-bottom: 3px; }
   .callout-desc { font-size: 11.8px; color: #e2e8f0; line-height: 1.42; }
 
+  /* Scene 9: Full-Stage Clickable Platform Launchpad */
+  .s9-overlay {
+    position: absolute; inset: 0; z-index: 20; display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(circle at 50% 10%, rgba(16,36,71,0.96), rgba(6,10,19,0.98));
+    backdrop-filter: blur(10px); text-align: center;
+  }
+  .s9-overlay.show { display: flex; animation: fadeUpTier .45s ease; }
+  .s9-head { font-size: 21px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+  .s9-sub { font-size: 13px; color: #cbd5e1; max-width: 680px; margin-bottom: 18px; line-height: 1.5; }
+  .s9-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; max-width: 820px; }
+  @media (max-width: 680px) { .s9-grid { grid-template-columns: 1fr; } }
+  .s9-card {
+    display: flex; align-items: center; gap: 13px; text-decoration: none; text-align: left;
+    padding: 15px 16px; border-radius: 14px; background: rgba(15,23,42,.92);
+    border: 1.5px solid rgba(148,163,184,.28); color: #f8fafc; transition: .2s;
+    box-shadow: 0 10px 26px rgba(0,0,0,.45);
+  }
+  .s9-card:hover { transform: translateY(-3px); border-color: #38bdf8; background: rgba(30,41,59,.95); }
+  .s9-card.win { border-color: rgba(16,185,129,.65); background: linear-gradient(135deg,rgba(16,185,129,.18),rgba(15,23,42,.95)); }
+  .s9-card.play { border-color: rgba(52,211,153,.55); }
+  .s9-card.mob { border-color: rgba(56,189,248,.6); }
+  .s9-card.crm { border-color: rgba(245,158,11,.6); }
+  .s9-ico { font-size: 28px; flex-shrink: 0; }
+  .s9-t { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+  .s9-d { font-size: 11.8px; color: #cbd5e1; line-height: 1.38; }
+
   /* Scene 8: 2-Tier Guarantee Card */
   .tier-overlay {
     position: absolute; inset: 0; z-index: 15; display: none; align-items: flex-end; justify-content: center;
@@ -284,9 +311,18 @@
     </div>
   </div>
 
+  <!-- EN USTTE GORUNUR AKILLI CIHAZ ALGILAYAN INDIRME & BAGLANTI BANDI -->
+  <div class="melody-box" id="smartCtaBar" style="border-color:rgba(16,185,129,.65);background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(14,165,233,.14));margin-top:0;margin-bottom:14px;box-shadow:0 8px 28px rgba(16,185,129,.15);">
+    <div>
+      <h3 id="smartCtaTitle" style="color:#6ee7b7;font-size:14.5px;">🚀 Hemen Ücretsiz Test Edin</h3>
+      <p id="smartCtaDesc" style="color:#e2e8f0;font-size:12.3px;">Cihazınıza uygun en hızlı bağlantı ve indirme seçenekleri:</p>
+    </div>
+    <div id="smartCtaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+  </div>
+
   <div class="cinema">
     <div class="stage-header">
-      <div class="scene-tag"><span class="live-dot"></span> <span id="sceneBadge">SAHNE 1 / 8 — ERP İçinden Tek Tıkla B-Connect Açılışı</span></div>
+      <div class="scene-tag"><span class="live-dot"></span> <span id="sceneBadge">SAHNE 1 / 9 — ERP İçinden Tek Tıkla B-Connect Açılışı</span></div>
       <div class="hdr-right">
         <span class="shot-counter" id="shotCounter">Kare 1 / 16</span>
         <div class="sound-pill" id="soundPill">
@@ -314,6 +350,42 @@
           <div class="callout-desc" id="calloutDesc">Müşteri ticari yazılımının menüsünden çıkmadan doğrudan B-Connect'i açar.</div>
         </div>
       </div>
+      <!-- Scene 9: Tum Platformlar Akilli Indirme & Baglanti Merkezi -->
+      <div class="s9-overlay" id="scene9Overlay">
+        <div class="s9-head">🚀 Hemen Ücretsiz Başlayın — Platformunuzu Seçin</div>
+        <div class="s9-sub">Bulunduğunuz cihaza göre aşağıdaki bağlantıya tıklayarak anında indirip test edebilir veya hiç uygulama kurmadan tarayıcıdan bağlanabilirsiniz:</div>
+        <div class="s9-grid">
+          <a class="s9-card win" href="/B-Connect.exe" download="B-Connect.exe">
+            <div class="s9-ico">💻</div>
+            <div>
+              <div class="s9-t">Windows PC — B-Connect.exe İndir</div>
+              <div class="s9-d"><b>2.7 MB • Kurulumsuz • Certum İmzalı</b><br>Uzak masaüstü + sınırsız dosya transferi süresiz ücretsiz!</div>
+            </div>
+          </a>
+          <a class="s9-card play" href="https://play.google.com/store/apps/details?id=com.bigus.bconnect" target="_blank" rel="noopener">
+            <div class="s9-ico">▶</div>
+            <div>
+              <div class="s9-t">Android — Google Play Store'dan İndir</div>
+              <div class="s9-d"><b>Resmi Google Play Uygulaması</b><br>Telefonunuzdan PC'ye bağlanın veya telefonunuza destek alın!</div>
+            </div>
+          </a>
+          <a class="s9-card mob" href="/" target="_blank">
+            <div class="s9-ico">📱</div>
+            <div>
+              <div class="s9-t">iPhone / Android / Mac — Tarayıcıdan Bağlan</div>
+              <div class="s9-d"><b>Kurulumsuz Mobil → Masaüstü Web Girişi</b><br>Uygulama indirmeden 9 haneli ID ile Windows PC'leri yönetin!</div>
+            </div>
+          </a>
+          <a class="s9-card crm" href="/basla.html" target="_blank">
+            <div class="s9-ico">⚡</div>
+            <div>
+              <div class="s9-t">Akıllı Paylaşım Linki &amp; Bayi CRM (/crm)</div>
+              <div class="s9-d"><b>WhatsApp Paylaşım Linki (/basla.html)</b><br>Cihazı otomatik tanır; PC'ye EXE, mobile tarayıcı açar!</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
       <!-- Scene 8: 2 Katmanli Guvence Karti -->
       <div class="tier-overlay" id="tierOverlay">
         <div class="tier-grid">
@@ -376,17 +448,8 @@
     <div class="spill" data-idx="5"><span class="snum">SAHNE 6 (Kare 11)</span><span class="stitle">⭐ Müşteri Değerlendirme</span></div>
     <div class="spill" data-idx="6"><span class="snum">SAHNE 7 (Kare 12–15)</span><span class="stitle">🎵 7 Melodi, Tema &amp; Dil</span></div>
     <div class="spill" data-idx="7"><span class="snum">SAHNE 8 (Kare 16)</span><span class="stitle">🛡️ Süresiz Ücretsiz &amp; Pro</span></div>
+    <div class="spill" data-idx="8" style="border-color:rgba(16,185,129,.55);"><span class="snum" style="color:#34d399;">SAHNE 9 (LİNKLER)</span><span class="stitle">🚀 İndir, Play Store &amp; Web</span></div>
   </div>
-
-  <!-- Akilli Cihaz Algilayan Test & Indirme Bandi (Windows -> EXE Indir | iOS/Android -> Tarayicidan Baglan) -->
-  <div class="melody-box" id="smartCtaBar" style="border-color:rgba(16,185,129,.55);background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(14,165,233,.12));margin-top:14px;">
-    <div>
-      <h3 id="smartCtaTitle" style="color:#6ee7b7;">🚀 Hemen Ücretsiz Test Edin</h3>
-      <p id="smartCtaDesc" style="color:#cbd5e1;">Cihazınıza uygun en hızlı bağlantı seçeneği otomatik hazırlandı:</p>
-    </div>
-    <div id="smartCtaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
-  </div>
-
   <!-- Interactive Melody Preview Strip -->
   <div class="melody-box">
     <div>
@@ -409,7 +472,7 @@
 // box: { l, t, w, h } yuzde (%) olarak odaklanacak gercek alan
 const SCENES = [
   {
-    badge: 'SAHNE 1 / 8 — ERP İçinden Tek Tıkla B-Connect Açılışı',
+    badge: 'SAHNE 1 / 9 — ERP İçinden Tek Tıkla B-Connect Açılışı',
     audio: '/audio/gercek_s1.wav?v=real1',
     sub: 'Müşteriniz ticari yazılımının sol menüsünden tek tıkla "Uzmandan Destek Al (B-CONNECT)" seçeneğine basar; B-Connect kurulumsuz anında açılır.',
     shots: [
@@ -430,7 +493,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 2 / 8 — Ekran Görüntülü Acil Destek Talebi Oluşturma',
+    badge: 'SAHNE 2 / 9 — Ekran Görüntülü Acil Destek Talebi Oluşturma',
     audio: '/audio/gercek_s2.wav?v=real1',
     sub: 'Müşteri firma adını, önceliği (ACİL) ve sorununu yazar; "Ekranı Yakala" ile hata görüntüsünü tek tıkla ekleyip Hedef Bayi Koduna gönderir.',
     shots: [
@@ -444,7 +507,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 3 / 8 — Do-Mi-Sol Melodisiyle Uzmana Düşüş & Güç Menüsü',
+    badge: 'SAHNE 3 / 9 — Do-Mi-Sol Melodisiyle Uzmana Düşüş & Güç Menüsü',
     audio: '/audio/gercek_s3.wav?v=real1',
     delayAudioMs: 950,
     onEnterFx: () => playDoMiSol(),
@@ -467,7 +530,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 4 / 8 — Çözüm Notu, Süre Kaydı & CRM Geçmişine Aktarım',
+    badge: 'SAHNE 4 / 9 — Çözüm Notu, Süre Kaydı & CRM Geçmişine Aktarım',
     audio: '/audio/gercek_s4.wav?v=real1',
     sub: 'Uzman Berivan YILDIZ 7 dakikada sorunu çözer, detaylı çözüm notunu yazıp CRM’e kaydeder; tüm kayıtlar CRM Geçmiş sekmesine anında işlenir.',
     shots: [
@@ -495,7 +558,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 5 / 8 — Resmi Hizmet Karnesi & Firma Bazlı Müşteri Rehberi',
+    badge: 'SAHNE 5 / 9 — Resmi Hizmet Karnesi & Firma Bazlı Müşteri Rehberi',
     audio: '/audio/gercek_s5.wav?v=real1',
     sub: 'Tek tıkla Resmi Uzaktan Destek & Bakım Hizmet Karnesi hazırlanır; Rehber sekmesinde tüm müşterilerin cihazları klasörlü ağaçta elinizin altındadır.',
     shots: [
@@ -516,7 +579,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 6 / 8 — Müşteri "Taleplerim" Analizi & 5 Yıldızlı Değerlendirme',
+    badge: 'SAHNE 6 / 9 — Müşteri "Taleplerim" Analizi & 5 Yıldızlı Değerlendirme',
     audio: '/audio/gercek_s6.wav?v=real1',
     sub: 'Müşteri üstteki canlı özet analiz bandını izler, altın "⭐ Değerlendir" butonuyla yıldız ve yorumunu doğrudan yöneticilere (/crm → Müşteri Memnuniyeti) iletir.',
     shots: [
@@ -530,7 +593,7 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 7 / 8 — 7 Farklı Melodi, Tasarım Modları, Diller & Temalar',
+    badge: 'SAHNE 7 / 9 — 7 Farklı Melodi, Tasarım Modları, Diller & Temalar',
     audio: '/audio/gercek_s7.wav?v=real1',
     onEnterFx: () => playSweetMarimba(),
     sub: '7 farklı bildirim melodisi & Türkçe sesli uyarı, 2 farklı panel tasarımı, Türkçe/İngilizce dil desteği ve 4+ kurumsal tema ile tam özelleştirme!',
@@ -566,17 +629,32 @@ const SCENES = [
     ]
   },
   {
-    badge: 'SAHNE 8 / 8 — Uzak Bağlantı & Dosya Transferi Süresiz Ücretsiz • Bayi Pro CRM 3 Ay Ücretsiz',
+    badge: 'SAHNE 8 / 9 — Uzak Bağlantı & Dosya Transferi Süresiz Ücretsiz • Bayi Pro CRM 3 Ay Ücretsiz',
     audio: '/audio/gercek_s8.wav?v=real3',
     onEnterFx: () => playSuccessMelody(),
     sub: 'Uzak masaüstü, sınırsız dosya transferi ve 7 melodi SÜRESİZ ÜCRETSİZ! 5 Yıldızlı Müşteri Değerlendirme, Resmi Hizmet Karnesi, Sınırsız Rehber ve İzole /crm ise ilk 3 ay ücretsiz, sonrasında Aylık 150 TL + KDV (Yıllık alınır.)!',
-    shots: [
+        shots: [
       {
         at: 0.0, num: '16 / 16', img: '/img/akisi/15_kurumsal_bilgi.png',
-        box: { l: 20, t: 23, w: 58, h: 54 }, color: 'emerald',
+        box: { l: 20, t: 23, w: 58, h: 54 }, color: 'emerald', zoom: 1.14, origin: '50% 50%',
         callPos: { l: 3, t: 4 },
         title: '🛡️ Certum İmzalı • 3 Ay Sınırsız Ücretsiz',
         desc: 'Bigus Bilişim Ltd. Şti. güvencesiyle hemen indirin, 3 ay boyunca tüm özellikleri ücretsiz kullanın!'
+      }
+    ]
+  },
+  {
+    badge: 'SAHNE 9 / 9 — Hemen İndirin & Tüm Platformlardan Bağlanın',
+    audio: '/audio/gercek_s9.wav?v=real1',
+    onEnterFx: () => playDoMiSol(),
+    sub: 'Bulunduğunuz cihaza göre Windows EXE indirin, Google Play Store’dan Android uygulamasını kurun veya iPhone/Android tarayıcısından kurulumsuz bağlanın!',
+    shots: [
+      {
+        at: 0.0, num: '16 / 16', img: '/img/akisi/15_kurumsal_bilgi.png',
+        box: { l: 0, t: 0, w: 100, h: 100 }, color: 'emerald', zoom: 1.0, origin: '50% 50%',
+        callPos: { l: 100, t: 100 },
+        title: '',
+        desc: ''
       }
     ]
   }
@@ -718,6 +796,7 @@ function loadScene(idx, autoPlay = true) {
 
   applyShot(sc.shots[0]);
   const tOv = document.getElementById('tierOverlay'); if (tOv) tOv.classList.toggle('show', curIdx === 7);
+  const s9Ov = document.getElementById('scene9Overlay'); if (s9Ov) s9Ov.classList.toggle('show', curIdx === 8);
   if (sc.onEnterFx) sc.onEnterFx();
 
   voiceAudio.pause();
@@ -839,7 +918,7 @@ applyShot(SCENES[0].shots[0]);
     if (descEl) descEl.textContent = 'Telefona EXE indirmenize gerek yok; doğrudan tarayıcıdan 9 haneli ID ile Windows bilgisayarlara bağlanabilirsiniz.';
     btnsEl.innerHTML =
       '<a class="nav-btn primary" href="/">🌐 Tarayıcıdan Hemen Bağlan</a>' +
-      (isAndroid ? '<a class="nav-btn" href="/B-Connect-Android.apk" download>🤖 Android APK</a>' : '') +
+      (isAndroid ? '<a class="nav-btn" href="https://play.google.com/store/apps/details?id=com.bigus.bconnect" target="_blank" rel="noopener" style="border-color:rgba(16,185,129,.55);color:#6ee7b7;">▶ Google Play Store</a>' : '') +
       '<a class="nav-btn" href="/basla.html" style="border-color:rgba(245,158,11,.55);color:#fde68a;">⚡ Akıllı Başlangıç</a>';
   } else {
     if (topBtn) { topBtn.href = '/B-Connect.exe'; topBtn.setAttribute('download', 'B-Connect.exe'); topBtn.textContent = '⬇ B-Connect.exe İndir (2.7 MB)'; }
@@ -847,7 +926,7 @@ applyShot(SCENES[0].shots[0]);
     if (descEl) descEl.textContent = 'Kurulum gerektirmez, 2.7 MB tek dosya, Certum dijital imzalı. Uzak bağlantı ve dosya transferi süresiz ücretsiz!';
     btnsEl.innerHTML =
       '<a class="nav-btn primary" href="/B-Connect.exe" download="B-Connect.exe">⬇ Windows İçin B-Connect.exe İndir (2.7 MB)</a>' +
-      '<a class="nav-btn" href="/">🌐 Tarayıcıdan Bağlan</a>' +
+      '<a class="nav-btn" href="/">🌐 Tarayıcıdan Bağlan</a><a class="nav-btn" href="https://play.google.com/store/apps/details?id=com.bigus.bconnect" target="_blank" rel="noopener" style="border-color:rgba(16,185,129,.55);color:#6ee7b7;">▶ Google Play (Android)</a>' +
       '<a class="nav-btn" href="/basla.html" style="border-color:rgba(245,158,11,.55);color:#fde68a;">📱 Mobil/PC Akıllı Link</a>';
   }
 })();
