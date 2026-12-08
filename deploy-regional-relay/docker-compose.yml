@@ -1,0 +1,44 @@
+services:
+  bconnect-relay:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: bconnect-relay
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_URLS=http://+:5080
+      - ASPNETCORE_ENVIRONMENT=Production
+      - RELAY_NODE_MODE=true
+    expose:
+      - "5080"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: bconnect-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      - RELAY_DOMAIN=${RELAY_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - bconnect-relay
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:

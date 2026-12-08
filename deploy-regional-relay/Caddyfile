@@ -1,0 +1,15 @@
+{$RELAY_DOMAIN} {
+    # Zero-latency WebSocket & streaming reverse proxy for B-Connect Regional Relay
+    reverse_proxy bconnect-relay:5080 {
+        flush_interval -1
+        transport http {
+            read_timeout 0
+            write_timeout 0
+        }
+    }
+
+    header {
+        X-Relay-Node "{$RELAY_DOMAIN}"
+        -Server
+    }
+}

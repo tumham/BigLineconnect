@@ -2213,6 +2213,117 @@ END";
                 });
             });
 
+            // =========================================================================
+            // ÇOKLU BÖLGE AKILLI RELAY DİZİNİ (İstanbul + Frankfurt + ABD Doğu)
+            // RELAY_NODES env format: "tr|Istanbul|tr.biglineconnect.com:443;eu|Frankfurt|eu.biglineconnect.com:443"
+            // Boşsa mevcut tek Railway düğümü döner (%100 geriye uyumlu, sıfır risk).
+            // =========================================================================
+            var hostRegionMap = new ConcurrentDictionary<string, (string RegionId, string WsHost, int Port, bool Secure, DateTime UpdatedUtc)>();
+
+            app.MapGet("/api/relay/ping", () => Results.Text("pong", "text/plain"));
+
+            app.MapGet("/api/relay/nodes", (HttpContext ctx) =>
+            {
+                var list = new List<object>();
+                string raw = Environment.GetEnvironmentVariable("RELAY_NODES") ?? "";
+                if (!string.IsNullOrWhiteSpace(raw))
+                {
+                    foreach (var part in raw.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        var seg = part.Split('|');
+                        if (seg.Length >= 3)
+                        {
+                            string id = seg[0].Trim();
+                            string name = seg[1].Trim();
+                            string hostPort = seg[2].Trim();
+                            int port = 443;
+                            string host = hostPort;
+                            int colon = hostPort.LastIndexOf(':');
+                            if (colon > 0 && int.TryParse(hostPort.Substring(colon + 1), out int parsedPort))
+                            {
+                                host = hostPort.Substring(0, colon);
+                                port = parsedPort;
+                            }
+                            bool secure = (port == 443) || (seg.Length >= 4 && seg[3].Trim() != "0");
+                            if (!string.IsNullOrEmpty(host))
+                            {
+                                list.Add(new { id, name, wsHost = host, port, secure });
+                            }
+                        }
+                    }
+                }
+                string fallbackHost = ctx.Request.Host.Host;
+                if (string.IsNullOrWhiteSpace(fallbackHost) || fallbackHost == "localhost")
+                    fallbackHost = "biglineconnect-production.up.railway.app";
+
+                if (list.Count == 0)
+                {
+                    list.Add(new { id = "primary", name = "Global Primary", wsHost = fallbackHost, port = 443, secure = true });
+                }
+                else
+                {
+                    // Tek bolgesel dugum eklense bile (or. sadece Istanbul), Railway merkezini yedek/karsilastirma dugumu olarak ekle
+                    bool hasPrimary = raw.Contains(fallbackHost, StringComparison.OrdinalIgnoreCase);
+                    if (!hasPrimary)
+                    {
+                        list.Add(new { id = "primary", name = "Global Primary", wsHost = fallbackHost, port = 443, secure = true });
+                    }
+                }
+                return Results.Json(new { multiRegion = list.Count > 1, nodes = list });
+            });
+
+            app.MapPost("/api/relay/register", async (HttpContext ctx) =>
+            {
+                try
+                {
+                    using var sr = new StreamReader(ctx.Request.Body);
+                    string body = await sr.ReadToEndAsync();
+                    using var doc = System.Text.Json.JsonDocument.Parse(body);
+                    var r = doc.RootElement;
+                    string rawId = r.TryGetProperty("hostId", out var pId) ? (pId.GetString() ?? "") : "";
+                    string cleanId = new string(rawId.Where(char.IsDigit).ToArray());
+                    if (string.IsNullOrEmpty(cleanId)) cleanId = rawId.Trim();
+                    string regionId = r.TryGetProperty("regionId", out var pReg) ? (pReg.GetString() ?? "primary") : "primary";
+                    string wsHost = r.TryGetProperty("wsHost", out var pHost) ? (pHost.GetString() ?? "") : "";
+                    int port = r.TryGetProperty("port", out var pPort) && pPort.TryGetInt32(out int pp) ? pp : 443;
+                    bool secure = !r.TryGetProperty("secure", out var pSec) || pSec.GetBoolean();
+
+                    if (!string.IsNullOrEmpty(cleanId) && !string.IsNullOrEmpty(wsHost))
+                    {
+                        hostRegionMap[cleanId] = (regionId, wsHost, port, secure, DateTime.UtcNow);
+                    }
+                    return Results.Json(new { ok = true, hostId = cleanId, regionId, wsHost, port });
+                }
+                catch
+                {
+                    return Results.BadRequest();
+                }
+            });
+
+            app.MapGet("/api/relay/locate", (HttpContext ctx) =>
+            {
+                string rawId = ctx.Request.Query["id"].ToString() ?? "";
+                string cleanId = new string(rawId.Where(char.IsDigit).ToArray());
+                if (string.IsNullOrEmpty(cleanId)) cleanId = rawId.Trim();
+
+                if (!string.IsNullOrEmpty(cleanId) && hostRegionMap.TryGetValue(cleanId, out var entry))
+                {
+                    // 12 saatten eski kaydi yok say
+                    if ((DateTime.UtcNow - entry.UpdatedUtc).TotalHours <= 12)
+                    {
+                        return Results.Json(new
+                        {
+                            found = true,
+                            regionId = entry.RegionId,
+                            wsHost = entry.WsHost,
+                            port = entry.Port,
+                            secure = entry.Secure
+                        });
+                    }
+                }
+                return Results.Json(new { found = false });
+            });
+
             foreach (var dlRoute in new[] { "/download", "/indir", "/b-connect.exe", "/b-connec.exe", "/bconnect.exe", "/BConnect.exe" })
             {
                 app.MapGet(dlRoute, async context =>
