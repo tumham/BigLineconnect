@@ -281,7 +281,7 @@
       <a class="nav-btn" href="/bayi-egitim.html">🎓 Bayi Eğitim</a>
       <a class="nav-btn" href="/crm-egitim.html">📊 CRM Akademi</a>
       <a class="nav-btn" href="/crm" target="_blank">🌐 /crm Paneli</a>
-      <a class="nav-btn primary" href="/B-Connect.exe">⬇ B-Connect.exe</a>
+      <a class="nav-btn primary" id="smartTopBtn" href="/basla.html">🚀 Hemen Başla</a>
     </div>
   </div>
 
@@ -377,6 +377,15 @@
     <div class="spill" data-idx="5"><span class="snum">SAHNE 6 (Kare 11)</span><span class="stitle">⭐ Müşteri Değerlendirme</span></div>
     <div class="spill" data-idx="6"><span class="snum">SAHNE 7 (Kare 12–15)</span><span class="stitle">🎵 7 Melodi, Tema &amp; Dil</span></div>
     <div class="spill" data-idx="7"><span class="snum">SAHNE 8 (Kare 16)</span><span class="stitle">🛡️ Süresiz Ücretsiz &amp; Pro</span></div>
+  </div>
+
+  <!-- Akilli Cihaz Algilayan Test & Indirme Bandi (Windows -> EXE Indir | iOS/Android -> Tarayicidan Baglan) -->
+  <div class="melody-box" id="smartCtaBar" style="border-color:rgba(16,185,129,.55);background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(14,165,233,.12));margin-top:14px;">
+    <div>
+      <h3 id="smartCtaTitle" style="color:#6ee7b7;">🚀 Hemen Ücretsiz Test Edin</h3>
+      <p id="smartCtaDesc" style="color:#cbd5e1;">Cihazınıza uygun en hızlı bağlantı seçeneği otomatik hazırlandı:</p>
+    </div>
+    <div id="smartCtaBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
   </div>
 
   <!-- Interactive Melody Preview Strip -->
@@ -816,6 +825,37 @@ document.querySelectorAll('.spill').forEach(el => {
 
 // Ilk goruntuyu onizleme olarak yerlestir
 applyShot(SCENES[0].shots[0]);
+
+// Akilli Cihaz Algilama (WhatsApp Mobil -> Tarayici Girisi | WhatsApp Masaustu/Windows -> EXE Indir)
+(function initSmartCta() {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isMobile = isIOS || isAndroid;
+  const topBtn = document.getElementById('smartTopBtn');
+  const titleEl = document.getElementById('smartCtaTitle');
+  const descEl = document.getElementById('smartCtaDesc');
+  const btnsEl = document.getElementById('smartCtaBtns');
+  if (!btnsEl) return;
+
+  if (isMobile) {
+    if (topBtn) { topBtn.href = '/'; topBtn.textContent = '📱 Tarayıcıdan Bağlan'; }
+    if (titleEl) titleEl.textContent = isIOS ? '🍎 iPhone / iPad Algılandı — Kurulumsuz Tarayıcıdan Test Edin!' : '🤖 Android Telefon Algılandı — Tarayıcıdan Hemen Bağlanın!';
+    if (descEl) descEl.textContent = 'Telefona EXE indirmenize gerek yok; doğrudan tarayıcıdan 9 haneli ID ile Windows bilgisayarlara bağlanabilirsiniz.';
+    btnsEl.innerHTML =
+      '<a class="nav-btn primary" href="/">🌐 Tarayıcıdan Hemen Bağlan</a>' +
+      (isAndroid ? '<a class="nav-btn" href="/B-Connect-Android.apk" download>🤖 Android APK</a>' : '') +
+      '<a class="nav-btn" href="/basla.html" style="border-color:rgba(245,158,11,.55);color:#fde68a;">⚡ Akıllı Başlangıç</a>';
+  } else {
+    if (topBtn) { topBtn.href = '/B-Connect.exe'; topBtn.setAttribute('download', 'B-Connect.exe'); topBtn.textContent = '⬇ B-Connect.exe İndir (2.7 MB)'; }
+    if (titleEl) titleEl.textContent = '💻 Windows Bilgisayar Algılandı — Hemen İndirip Test Edin!';
+    if (descEl) descEl.textContent = 'Kurulum gerektirmez, 2.7 MB tek dosya, Certum dijital imzalı. Uzak bağlantı ve dosya transferi süresiz ücretsiz!';
+    btnsEl.innerHTML =
+      '<a class="nav-btn primary" href="/B-Connect.exe" download="B-Connect.exe">⬇ Windows İçin B-Connect.exe İndir (2.7 MB)</a>' +
+      '<a class="nav-btn" href="/">🌐 Tarayıcıdan Bağlan</a>' +
+      '<a class="nav-btn" href="/basla.html" style="border-color:rgba(245,158,11,.55);color:#fde68a;">📱 Mobil/PC Akıllı Link</a>';
+  }
+})();
 </script>
 </body>
 </html>

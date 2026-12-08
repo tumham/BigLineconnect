@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B-Connect | Akıllı Hızlı Başlangıç (PC &amp; Mobil)</title>
+<meta name="description" content="B-Connect Uzak Masaüstü ve Bayi CRM: Windows için 2.7 MB kurulumsuz tek EXE, iPhone/Android için kurulumsuz tarayıcıdan anında bağlantı.">
+<style>
+  :root {
+    --bg: #060a13;
+    --card: #0f172a;
+    --border: rgba(148,163,184,.22);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --emerald: #10b981;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #102447 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 14px 40px;
+  }
+  .shell { width: 100%; max-width: 560px; }
+  .card {
+    background: rgba(15, 23, 42, 0.94);
+    border: 1.5px solid rgba(56,189,248,.32);
+    border-radius: 22px;
+    padding: 26px 22px;
+    box-shadow: 0 24px 64px rgba(0,0,0,.62);
+    text-align: center;
+  }
+  .logo {
+    width: 62px; height: 62px; border-radius: 16px; margin: 0 auto 14px;
+    background: linear-gradient(135deg, #f59e0b, #10b981);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 900; color: #06101c;
+    box-shadow: 0 10px 28px rgba(16,185,129,.35);
+  }
+  .device-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    background: rgba(56,189,248,.16); border: 1px solid rgba(56,189,248,.45); color: #7dd3fc;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 22px; font-weight: 800; margin-bottom: 8px; line-height: 1.25; }
+  .lead { font-size: 13.8px; color: #cbd5e1; line-height: 1.55; margin-bottom: 20px; }
+
+  .primary-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 15px 18px; border-radius: 14px; border: none;
+    text-decoration: none; font-size: 15.5px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 10px 28px rgba(16,185,129,.38);
+    cursor: pointer; transition: .2s; margin-bottom: 11px;
+  }
+  .primary-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .primary-btn.cyan {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    box-shadow: 0 10px 28px rgba(14,165,233,.36);
+  }
+
+  .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 8px; }
+  @media (max-width: 440px) { .sub-grid { grid-template-columns: 1fr; } }
+  .sec-btn {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 12px; border-radius: 11px; text-decoration: none;
+    font-size: 12.8px; font-weight: 700; color: #e2e8f0;
+    background: rgba(30,41,59,.88); border: 1px solid var(--border);
+    transition: .2s;
+  }
+  .sec-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(56,189,248,.14); }
+  .sec-btn.amber { border-color: rgba(245,158,11,.45); color: #fde68a; background: rgba(245,158,11,.1); }
+
+  .trust-box {
+    margin-top: 18px; padding: 12px 14px; border-radius: 12px; text-align: left;
+    background: rgba(16,185,129,.09); border: 1px solid rgba(16,185,129,.3);
+    font-size: 12px; color: #cbd5e1; line-height: 1.55;
+  }
+  .trust-box b { color: #6ee7b7; }
+
+  .sim-bar {
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(148,163,184,.15);
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    font-size: 11px; color: var(--muted);
+  }
+  .sim-btn {
+    background: #1e293b; border: 1px solid var(--border); color: #cbd5e1;
+    padding: 4px 9px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .sim-btn.active { border-color: var(--amber); color: #fcd34d; background: rgba(245,158,11,.14); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+    <div class="logo">BC</div>
+    <div class="device-pill" id="devPill">🔍 Cihazınız algılanıyor...</div>
+    <h1 id="headline">B-Connect'e Hoş Geldiniz</h1>
+    <p class="lead" id="leadText">Cihazınıza en uygun bağlantı yöntemi hazırlanıyor...</p>
+
+    <div id="actionArea"></div>
+
+    <div class="trust-box">
+      <b>🟢 Süresiz Ücretsiz:</b> Süre sınırsız uzak masaüstü, sınırsız dosya transferi, canlı sohbet ve 7 melodi.<br>
+      <b>🟡 Bayi Pro &amp; CRM:</b> İlk 3 ay tamamen ücretsiz — sonrasında <b>Aylık 150 TL + KDV</b> (Yıllık alınır).
+    </div>
+
+    <!-- Test Simülatörü: Masaüstünden iOS / Android / Windows görünümünü tek tıkla test et -->
+    <div class="sim-bar">
+      <span>🧪 Cihaz Test Önizlemesi:</span>
+      <button class="sim-btn" id="simWin" onclick="renderMode('windows')">💻 Windows PC</button>
+      <button class="sim-btn" id="simIos" onclick="renderMode('ios')">🍎 iPhone / iPad</button>
+      <button class="sim-btn" id="simAnd" onclick="renderMode('android')">🤖 Android</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function detectDevice() {
+  const params = new URLSearchParams(location.search);
+  const sim = (params.get('sim') || '').toLowerCase();
+  if (sim === 'windows' || sim === 'ios' || sim === 'android') return sim;
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  if (/Windows/i.test(ua)) return 'windows';
+  return 'mac';
+}
+
+function renderMode(mode) {
+  ['simWin','simIos','simAnd'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const pill = document.getElementById('devPill');
+  const h1 = document.getElementById('headline');
+  const lead = document.getElementById('leadText');
+  const area = document.getElementById('actionArea');
+
+  const waSharePc = 'https://wa.me/?text=' + encodeURIComponent(
+    'B-Connect Windows İndirme Linki (2.7 MB, Kurulumsuz, Certum İmzalı):\nhttps://biglineconnect.bigus.com.tr/B-Connect.exe\n\nCanlı Tanıtım Videosu:\nhttps://biglineconnect.bigus.com.tr/talep-akisi-pro.html'
+  );
+
+  if (mode === 'windows') {
+    document.getElementById('simWin').classList.add('active');
+    pill.textContent = '💻 Windows Bilgisayar Algılandı';
+    h1.textContent = 'B-Connect Masaüstünü Hemen İndirin';
+    lead.innerHTML = 'Kurulum gerektirmez, sadece <b>2.7 MB</b> tek dosya ve <b>Certum dijital imzalıdır</b>. Çift tıklayın, anında bağlanın veya destek verin!';
+    area.innerHTML = `
+      <a class="primary-btn" href="/B-Connect.exe" download="B-Connect.exe">⬇ Windows İçin B-Connect.exe İndir (2.7 MB)</a>
+      <div class="sub-grid">
+        <a class="sec-btn" href="/">🌐 Tarayıcıdan Hemen Bağlan</a>
+        <a class="sec-btn amber" href="/crm">📊 Bayi CRM Paneli (/crm)</a>
+        <a class="sec-btn" href="/B-Connect.zip" download="B-Connect.zip">📦 ZIP Olarak İndir</a>
+        <a class="sec-btn" href="/talep-akisi-pro.html">🎬 Canlı Sunumu İzle</a>
+      </div>`;
+  } else if (mode === 'ios') {
+    document.getElementById('simIos').classList.add('active');
+    pill.textContent = '🍎 iPhone / iPad Algılandı';
+    h1.textContent = 'Uygulama Kurmadan Tarayıcıdan Bağlanın';
+    lead.innerHTML = 'iPhone/iPad üzerinden hiçbir uygulama indirmeden <b>Safari tarayıcısından</b> 9 haneli ID ile Windows bilgisayarlara anında bağlanıp tam kontrol sağlayabilirsiniz.';
+    area.innerHTML = `
+      <a class="primary-btn cyan" href="/">🌐 Tarayıcıdan PC'ye Hemen Bağlan (Web Giriş)</a>
+      <div class="sub-grid">
+        <a class="sec-btn amber" href="/crm">📊 Bayi CRM Paneli (/crm)</a>
+        <a class="sec-btn" href="${waSharePc}" target="_blank">💻 PC İndirme Linkini WhatsApp'tan Gönder</a>
+        <a class="sec-btn" href="/talep-akisi-pro.html">🎬 Canlı Sunumu İzle</a>
+        <a class="sec-btn" href="/bayi-egitim.html">🎓 Bayi Eğitim Rehberi</a>
+      </div>`;
+  } else if (mode === 'android') {
+    document.getElementById('simAnd').classList.add('active');
+    pill.textContent = '🤖 Android Telefon Algılandı';
+    h1.textContent = 'Tarayıcıdan Anında Bağlanın veya APK Kurun';
+    lead.innerHTML = 'Android telefonunuzdan <b>kurulumsuz tarayıcı girişiyle</b> Windows PC\'lere hemen bağlanabilir veya dilerseniz Android uygulamasını kurabilirsiniz.';
+    area.innerHTML = `
+      <a class="primary-btn cyan" href="/">🌐 Tarayıcıdan PC'ye Hemen Bağlan (Kurulumsuz)</a>
+      <div class="sub-grid">
+        <a class="sec-btn" href="/B-Connect-Android.apk" download>🤖 Android Uygulaması (APK)</a>
+        <a class="sec-btn amber" href="/crm">📊 Bayi CRM Paneli (/crm)</a>
+        <a class="sec-btn" href="${waSharePc}" target="_blank">💻 PC Linkini WhatsApp'tan İlet</a>
+        <a class="sec-btn" href="/talep-akisi-pro.html">🎬 Canlı Sunumu İzle</a>
+      </div>`;
+  } else {
+    pill.textContent = '🌐 Masaüstü Tarayıcı Algılandı';
+    h1.textContent = 'Tarayıcıdan Kurulumsuz Bağlanın';
+    lead.innerHTML = 'Doğrudan tarayıcınızdan 9 haneli ID ile Windows bilgisayarlara tam kontrolle bağlanabilir veya Bayi CRM panelinizi açabilirsiniz.';
+    area.innerHTML = `
+      <a class="primary-btn cyan" href="/">🌐 Tarayıcıdan PC'ye Hemen Bağlan</a>
+      <div class="sub-grid">
+        <a class="sec-btn" href="/B-Connect.exe" download="B-Connect.exe">⬇ Windows EXE İndir</a>
+        <a class="sec-btn amber" href="/crm">📊 Bayi CRM Paneli (/crm)</a>
+      </div>`;
+  }
+}
+
+renderMode(detectDevice());
+</script>
+</body>
+</html>
