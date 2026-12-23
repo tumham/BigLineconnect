@@ -560,16 +560,34 @@ VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInf
                     {
                         try
                         {
-                            string geoJson = await GeoHttp.GetStringAsync($"http://ip-api.com/json/{Uri.EscapeDataString(ip)}?fields=status,country,city,isp&lang=tr");
+                            string geoJson = await GeoHttp.GetStringAsync($"http://ip-api.com/json/{Uri.EscapeDataString(ip)}?fields=status,country,countryCode,city,isp,proxy,hosting&lang=tr");
                             using var doc = System.Text.Json.JsonDocument.Parse(geoJson);
                             var root = doc.RootElement;
                             if (root.TryGetProperty("status", out var st) && st.GetString() == "success")
                             {
                                 string city = root.TryGetProperty("city", out var cEl) ? (cEl.GetString() ?? "") : "";
                                 string country = root.TryGetProperty("country", out var coEl) ? (coEl.GetString() ?? "") : "";
+                                string cc = root.TryGetProperty("countryCode", out var ccEl) ? (ccEl.GetString() ?? "").ToUpperInvariant() : "";
                                 string isp = root.TryGetProperty("isp", out var iEl) ? (iEl.GetString() ?? "") : "";
-                                string loc = !string.IsNullOrEmpty(city) ? city : country;
+                                bool isProxy = root.TryGetProperty("proxy", out var pEl) && pEl.ValueKind == System.Text.Json.JsonValueKind.True;
+                                bool isHosting = root.TryGetProperty("hosting", out var hEl) && hEl.ValueKind == System.Text.Json.JsonValueKind.True;
+
+                                string flag = "";
+                                if (cc.Length == 2 && cc[0] >= 'A' && cc[0] <= 'Z' && cc[1] >= 'A' && cc[1] <= 'Z')
+                                {
+                                    flag = char.ConvertFromUtf32(0x1F1E6 + (cc[0] - 'A')) + char.ConvertFromUtf32(0x1F1E6 + (cc[1] - 'A')) + " ";
+                                }
+
+                                string place = "";
+                                if (!string.IsNullOrEmpty(city) && !string.IsNullOrEmpty(country))
+                                    place = city.Equals(country, StringComparison.OrdinalIgnoreCase) ? country : $"{city}, {country}";
+                                else
+                                    place = !string.IsNullOrEmpty(city) ? city : country;
+
+                                string loc = string.IsNullOrEmpty(place) ? "" : $"{flag}{place}";
                                 if (!string.IsNullOrEmpty(isp)) loc = string.IsNullOrEmpty(loc) ? isp : $"{loc} • {isp}";
+                                if (isHosting) loc += " [🤖 Bulut/Bot]";
+                                if (isProxy) loc += " [🛡️ VPN/Proxy]";
                                 if (string.IsNullOrEmpty(loc)) loc = "Bilinmiyor";
 
                                 GeoCache[ip] = loc;
@@ -5466,9 +5484,9 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
     </div>
 
     <div class='card'>
-        <div class='section-title'>📥 Link İndirmeleri & Ziyaretçi Takibi (Canlı Şehir / Cihaz / Operatör — SQL Kalıcı)</div>
-        <div class='controls'>
-            <input type='text' id='dl-search-input' class='search-box' placeholder='Şehir, operatör, cihaz (iPhone/Windows), dosya veya IP ara...'>
+        <div class='section-title'>📥 Link İndirmeleri & Ziyaretçi Takibi (Canlı Ülke / Şehir / Cihaz / Operatör — SQL Kalıcı)</div>
+        <div class='controls' style='flex-wrap:wrap; align-items:center;'>
+            <input type='text' id='dl-search-input' class='search-box' placeholder='Ülke, şehir, operatör, cihaz (iPhone/Windows), dosya veya IP ara...'>
             <select id='dl-filter-type' class='filter-select'>
                 <option value='all'>Tüm Hareketler (İndirme + Ziyaret)</option>
                 <option value='downloads'>Sadece İndirmeler (.EXE & .ZIP)</option>
@@ -5476,6 +5494,11 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
                 <option value='DOWNLOAD_ZIP'>Sadece B-Connect.zip İndirenler</option>
                 <option value='PAGE_VISIT'>Sadece Web / WhatsApp Ziyaretleri</option>
             </select>
+            <label style='display:inline-flex; align-items:center; gap:7px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; padding:9px 14px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; user-select:none;'>
+                <input type='checkbox' id='dl-hide-bots' checked style='accent-color:#10b981; width:15px; height:15px; cursor:pointer;'>
+                👤 Sadece Gerçek İnsanlar (Bot/Bulut Gizle)
+            </label>
+            <span id='dl-human-summary' style='font-size:12px; color:#94a3b8; font-weight:600;'></span>
         </div>
         <div style='overflow-x: auto; max-height: 360px; overflow-y: auto;'>
             <table id='downloads-table'>
@@ -5485,7 +5508,7 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
                         <th>İşlem</th>
                         <th>Dosya / Sayfa</th>
                         <th>Cihaz & Tarayıcı</th>
-                        <th>Şehir & Operatör</th>
+                        <th>Ülke / Şehir & Operatör</th>
                         <th>Gerçek IP</th>
                         <th>Kaynak</th>
                     </tr>
@@ -5876,9 +5899,32 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
             }
         }
 
+        function isCloudOrBotRow(d) {
+            const loc = (d.LocationIsp || '').toLowerCase();
+            const dev = (d.DeviceInfo || '').toLowerCase();
+            if (loc.includes('bulut/bot')) return true;
+            const botKeys = [
+                'amazon.com', 'amazon technologies', 'aws', 'google llc', 'google cloud',
+                'microsoft corporation', 'azure', 'digitalocean', 'hetzner', 'ovh',
+                'alibaba', 'cloudflare', 'oracle', 'linode', 'vultr', 'contabo',
+                'scaleway', 'fastly', 'akamai', 'bytedance', 'tencent', 'facebook',
+                'meta platforms', 'datacenter', 'data center', 'hosting', 'server',
+                'leaseweb', 'choopa', 'sharktech', 'm247', 'cogent', 'zscaler'
+            ];
+            for (const k of botKeys) {
+                if (loc.includes(k)) return true;
+            }
+            if (dev.includes('bot') || dev.includes('crawler') || dev.includes('spider') || dev.includes('curl') || dev.includes('python') || dev.includes('headless')) {
+                return true;
+            }
+            return false;
+        }
+
         function renderDownloads() {
             const filterType = document.getElementById('dl-filter-type').value;
             const searchText = document.getElementById('dl-search-input').value.toLowerCase();
+            const hideBotsEl = document.getElementById('dl-hide-bots');
+            const hideBots = hideBotsEl ? hideBotsEl.checked : false;
             const tbody = document.querySelector('#downloads-table tbody');
 
             let filtered = downloadsData;
@@ -5898,6 +5944,17 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
                 );
             }
 
+            const botCount = filtered.filter(isCloudOrBotRow).length;
+            const humanCount = filtered.length - botCount;
+            const sumEl = document.getElementById('dl-human-summary');
+            if (sumEl) {
+                sumEl.innerHTML = '👤 Gerçek: <b style=\'color:#34d399;\'>' + humanCount + '</b> &nbsp;|&nbsp; 🤖 Bot/Bulut: <b style=\'color:#f59e0b;\'>' + botCount + '</b>';
+            }
+
+            if (hideBots) {
+                filtered = filtered.filter(d => !isCloudOrBotRow(d));
+            }
+
             if (filtered.length === 0) {
                 tbody.innerHTML = '<tr><td colspan=\'7\' class=\'empty-state\'>Henüz eşleşen indirme/ziyaret kaydı yok...</td></tr>';
                 return;
@@ -5909,12 +5966,20 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
                 if (d.EventType === 'DOWNLOAD_EXE') { badgeClass = 'badge-connect'; label = '📥 .EXE İNDİRDİ'; }
                 else if (d.EventType === 'DOWNLOAD_ZIP') { badgeClass = 'badge-install'; label = '📦 .ZIP İNDİRDİ'; }
 
-                return '<tr>' +
+                const isBot = isCloudOrBotRow(d);
+                const locRaw = d.LocationIsp || '';
+                const isVpn = locRaw.includes('VPN/Proxy');
+                let extraTags = '';
+                if (isBot) extraTags += ' <span style=\'display:inline-block;padding:2px 7px;border-radius:6px;background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;font-size:11px;font-weight:700;\'>🤖 BOT/BULUT</span>';
+                if (isVpn) extraTags += ' <span style=\'display:inline-block;padding:2px 7px;border-radius:6px;background:rgba(168,85,247,0.18);border:1px solid rgba(168,85,247,0.45);color:#d8b4fe;font-size:11px;font-weight:700;\'>🛡️ VPN</span>';
+                const locClean = locRaw.replace(' [🤖 Bulut/Bot]', '').replace(' [🛡️ VPN/Proxy]', '');
+
+                return '<tr style=\'' + (isBot ? 'opacity:0.65;' : '') + '\'>' +
                     '<td style=\'white-space: nowrap;\'>' + (d.TimestampTr || '') + '</td>' +
                     '<td><span class=\'badge ' + badgeClass + '\'>' + label + '</span></td>' +
                     '<td style=\'font-weight: 600; color: var(--white);\'>' + (d.FileName || '') + '</td>' +
                     '<td>' + (d.DeviceInfo || '') + '</td>' +
-                    '<td style=\'color: var(--cyan); font-weight: 500;\'>📍 ' + (d.LocationIsp || '') + '</td>' +
+                    '<td style=\'color: var(--cyan); font-weight: 500;\'>📍 ' + locClean + extraTags + '</td>' +
                     '<td style=\'font-size: 13px; color: #aaa; font-family: monospace;\'>' + (d.ClientIp || '') + '</td>' +
                     '<td>' + (d.SourceInfo || '') + '</td>' +
                 '</tr>';
@@ -5988,6 +6053,8 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
 
         document.getElementById('dl-search-input').addEventListener('input', renderDownloads);
         document.getElementById('dl-filter-type').addEventListener('change', renderDownloads);
+        const dlHideBotsChk = document.getElementById('dl-hide-bots');
+        if (dlHideBotsChk) dlHideBotsChk.addEventListener('change', renderDownloads);
         document.getElementById('search-input').addEventListener('input', renderLogs);
         document.getElementById('filter-type').addEventListener('change', renderLogs);
 
