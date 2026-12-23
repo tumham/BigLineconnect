@@ -118,8 +118,7 @@ public static class CrmMikroModule
         PropertyNameCaseInsensitive = true
     };
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
-    private static readonly string SqlConnStr = Environment.GetEnvironmentVariable("BCONNECT_SQL_CONN")
-        ?? "Server=213.142.159.18;Database=BigusDb;User Id=sa;Password=Bm1453;Encrypt=False;Connection Timeout=8;";
+    private static readonly string SqlConnStr = BigLineconnect.Relay.LocalDb.ExternalSqlConnStr;
     private static volatile bool _sqlTableEnsured = false;
     private static volatile bool _sqlHealthy = false;
     private static readonly Dictionary<string, string> _memCache = new(StringComparer.OrdinalIgnoreCase);
@@ -146,7 +145,7 @@ public static class CrmMikroModule
     private static string TenantDataDir(string tenant)
     {
         string t = NormalizeTenant(tenant);
-        string dir = Path.Combine(AppContext.BaseDirectory, "crm_data", t);
+        string dir = Path.Combine(BigLineconnect.Relay.LocalDb.DataDir, "crm_data", t);
         if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
         return dir;
     }
@@ -247,7 +246,7 @@ public static class CrmMikroModule
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "BIGLINE" };
         try
         {
-            string root = Path.Combine(AppContext.BaseDirectory, "crm_data");
+            string root = Path.Combine(BigLineconnect.Relay.LocalDb.DataDir, "crm_data");
             if (Directory.Exists(root))
             {
                 foreach (var d in Directory.GetDirectories(root))
@@ -255,6 +254,8 @@ public static class CrmMikroModule
             }
         }
         catch { }
+        if (!BigLineconnect.Relay.LocalDb.UseExternalSql)
+            return set.OrderBy(x => x == "BIGLINE" ? "" : x).ToList();
         try
         {
             using var conn = new System.Data.SqlClient.SqlConnection(SqlConnStr);
@@ -294,6 +295,7 @@ public static class CrmMikroModule
 
     private static string? TryLoadFromSql(string storeKey)
     {
+        if (!BigLineconnect.Relay.LocalDb.UseExternalSql) return null;
         try
         {
             using var conn = new System.Data.SqlClient.SqlConnection(SqlConnStr);
@@ -312,6 +314,7 @@ public static class CrmMikroModule
 
     private static void SaveToSqlAsync(string storeKey, string json)
     {
+        if (!BigLineconnect.Relay.LocalDb.UseExternalSql) return;
         string now = NowTr();
         _ = Task.Run(() =>
         {

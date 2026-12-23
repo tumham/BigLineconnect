@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.IO;
+using BigLineconnect.Relay;
 
     public static class RelayConstants
     {
@@ -282,8 +283,6 @@ using System.IO;
 
     public static class DownloadTrackerManager
     {
-        private static readonly string SqlConnStr = Environment.GetEnvironmentVariable("BCONNECT_SQL_CONN")
-            ?? "Server=213.142.159.18;Database=BigusDb;User Id=sa;Password=Bm1453;Encrypt=False;Connection Timeout=12;";
         private static readonly List<DownloadLogEntry> Entries = new();
         private static readonly object EntriesLock = new();
         private static readonly ConcurrentDictionary<string, string> GeoCache = new(StringComparer.OrdinalIgnoreCase);
@@ -305,34 +304,14 @@ using System.IO;
         {
             try
             {
-                using var conn = new System.Data.SqlClient.SqlConnection(SqlConnStr);
-                conn.Open();
-                using (var initCmd = conn.CreateCommand())
-                {
-                    initCmd.CommandText = @"
-IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'BConnect_DownloadLogs')
-BEGIN
-    CREATE TABLE BConnect_DownloadLogs (
-        Id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-        TimestampTr NVARCHAR(32) NOT NULL,
-        EventType NVARCHAR(32) NOT NULL,
-        FileName NVARCHAR(128) NOT NULL,
-        ClientIp NVARCHAR(64) NOT NULL,
-        LocationIsp NVARCHAR(160) NOT NULL,
-        DeviceInfo NVARCHAR(128) NOT NULL,
-        SourceInfo NVARCHAR(128) NOT NULL
-    );
-END";
-                    initCmd.ExecuteNonQuery();
-                }
-
+                using var conn = LocalDb.OpenConnection();
                 using (var statsCmd = conn.CreateCommand())
                 {
                     statsCmd.CommandText = @"
-SELECT 
-    SUM(CASE WHEN EventType IN ('DOWNLOAD_EXE', 'DOWNLOAD_ZIP') THEN 1 ELSE 0 END) AS DlCount,
-    SUM(CASE WHEN EventType = 'PAGE_VISIT' THEN 1 ELSE 0 END) AS VisitCount
-FROM BConnect_DownloadLogs";
+SELECT
+    COALESCE(SUM(CASE WHEN EventType IN ('DOWNLOAD_EXE', 'DOWNLOAD_ZIP') THEN 1 ELSE 0 END), 0) AS DlCount,
+    COALESCE(SUM(CASE WHEN EventType = 'PAGE_VISIT' THEN 1 ELSE 0 END), 0) AS VisitCount
+FROM DownloadLogs";
                     using var sr = statsCmd.ExecuteReader();
                     if (sr.Read())
                     {
@@ -343,10 +322,11 @@ FROM BConnect_DownloadLogs";
 
                 using (var ipCmd = conn.CreateCommand())
                 {
-                    ipCmd.CommandText = "SELECT DISTINCT ClientIp FROM BConnect_DownloadLogs WHERE EventType IN ('DOWNLOAD_EXE', 'DOWNLOAD_ZIP')";
+                    ipCmd.CommandText = "SELECT DISTINCT ClientIp FROM DownloadLogs WHERE EventType IN ('DOWNLOAD_EXE', 'DOWNLOAD_ZIP')";
                     using var ir = ipCmd.ExecuteReader();
                     lock (EntriesLock)
                     {
+                        UniqueDownloadIps.Clear();
                         while (ir.Read())
                         {
                             if (!ir.IsDBNull(0)) UniqueDownloadIps.Add(ir.GetString(0));
@@ -356,7 +336,7 @@ FROM BConnect_DownloadLogs";
 
                 using (var loadCmd = conn.CreateCommand())
                 {
-                    loadCmd.CommandText = "SELECT TOP 500 Id, TimestampTr, EventType, FileName, ClientIp, LocationIsp, DeviceInfo, SourceInfo FROM BConnect_DownloadLogs ORDER BY Id DESC";
+                    loadCmd.CommandText = "SELECT Id, TimestampTr, EventType, FileName, ClientIp, LocationIsp, DeviceInfo, SourceInfo FROM DownloadLogs ORDER BY Id DESC LIMIT 500";
                     using var r = loadCmd.ExecuteReader();
                     var temp = new List<DownloadLogEntry>();
                     while (r.Read())
@@ -389,7 +369,7 @@ FROM BConnect_DownloadLogs";
             }
             catch (Exception ex)
             {
-                Console.WriteLine("[DownloadTracker SQL Init Warning] " + ex.Message);
+                Console.WriteLine("[DownloadTracker SQLite Init Warning] " + ex.Message);
             }
         }
 
@@ -537,13 +517,12 @@ FROM BConnect_DownloadLogs";
                     int insertedId = 0;
                     try
                     {
-                        using var conn = new System.Data.SqlClient.SqlConnection(SqlConnStr);
-                        conn.Open();
+                        using var conn = LocalDb.OpenConnection();
                         using var cmd = conn.CreateCommand();
                         cmd.CommandText = @"
-INSERT INTO BConnect_DownloadLogs (TimestampTr, EventType, FileName, ClientIp, LocationIsp, DeviceInfo, SourceInfo)
-OUTPUT INSERTED.Id
-VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInfo, @SourceInfo);";
+INSERT INTO DownloadLogs (TimestampTr, EventType, FileName, ClientIp, LocationIsp, DeviceInfo, SourceInfo)
+VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInfo, @SourceInfo);
+SELECT last_insert_rowid();";
                         cmd.Parameters.AddWithValue("@TimestampTr", entry.TimestampTr);
                         cmd.Parameters.AddWithValue("@EventType", entry.EventType);
                         cmd.Parameters.AddWithValue("@FileName", entry.FileName);
@@ -599,10 +578,9 @@ VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInf
 
                                 if (insertedId > 0)
                                 {
-                                    using var conn2 = new System.Data.SqlClient.SqlConnection(SqlConnStr);
-                                    conn2.Open();
+                                    using var conn2 = LocalDb.OpenConnection();
                                     using var upd = conn2.CreateCommand();
-                                    upd.CommandText = "UPDATE BConnect_DownloadLogs SET LocationIsp = @Loc WHERE Id = @Id";
+                                    upd.CommandText = "UPDATE DownloadLogs SET LocationIsp = @Loc WHERE Id = @Id";
                                     upd.Parameters.AddWithValue("@Loc", loc);
                                     upd.Parameters.AddWithValue("@Id", insertedId);
                                     upd.ExecuteNonQuery();
@@ -686,9 +664,6 @@ VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInf
         private static bool _initialized = false;
         private static readonly object InitLock = new();
 
-        private const string SqlConnStr =
-            "Server=213.142.159.18;Database=BigusDb;User Id=sa;Password=My7400660!;Encrypt=False;TrustServerCertificate=True;Connection Timeout=6;";
-
         public static string NormalizeCode(string? raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return "";
@@ -744,43 +719,26 @@ VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInf
                 _initialized = true;
                 try
                 {
-                    using var conn = new System.Data.SqlClient.SqlConnection(SqlConnStr);
-                    conn.Open();
-                    using (var cmd = conn.CreateCommand())
+                    using var conn = LocalDb.OpenConnection();
+                    using var loadCmd = conn.CreateCommand();
+                    loadCmd.CommandText = "SELECT DealerCode, BrandName, Phone, CreatedAt FROM DealerBrands";
+                    using var r = loadCmd.ExecuteReader();
+                    while (r.Read())
                     {
-                        cmd.CommandText = @"
-                            IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='BConnect_DealerBrands' AND xtype='U')
-                            BEGIN
-                                CREATE TABLE BConnect_DealerBrands (
-                                    DealerCode NVARCHAR(32) NOT NULL PRIMARY KEY,
-                                    BrandName NVARCHAR(160) NOT NULL,
-                                    Phone NVARCHAR(64) NOT NULL DEFAULT '',
-                                    CreatedAt NVARCHAR(32) NOT NULL DEFAULT ''
-                                );
-                            END";
-                        cmd.ExecuteNonQuery();
-                    }
-                    using (var loadCmd = conn.CreateCommand())
-                    {
-                        loadCmd.CommandText = "SELECT DealerCode, BrandName, Phone, CreatedAt FROM BConnect_DealerBrands";
-                        using var r = loadCmd.ExecuteReader();
-                        while (r.Read())
+                        var entry = new DealerBrandEntry
                         {
-                            var entry = new DealerBrandEntry
-                            {
-                                DealerCode = r.IsDBNull(0) ? "" : r.GetString(0),
-                                BrandName = r.IsDBNull(1) ? "" : r.GetString(1),
-                                Phone = r.IsDBNull(2) ? "" : r.GetString(2),
-                                CreatedAt = r.IsDBNull(3) ? "" : r.GetString(3)
-                            };
-                            if (!string.IsNullOrEmpty(entry.DealerCode))
-                                Brands[entry.DealerCode] = entry;
-                        }
+                            DealerCode = r.IsDBNull(0) ? "" : r.GetString(0),
+                            BrandName = r.IsDBNull(1) ? "" : r.GetString(1),
+                            Phone = r.IsDBNull(2) ? "" : r.GetString(2),
+                            CreatedAt = r.IsDBNull(3) ? "" : r.GetString(3)
+                        };
+                        if (!string.IsNullOrEmpty(entry.DealerCode))
+                            Brands[entry.DealerCode] = entry;
                     }
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("[DealerBrand] SQL Init Warning: " + ex.Message);
+                    Console.WriteLine("[DealerBrand] SQLite Init Warning: " + ex.Message);
                 }
             }
         }
@@ -820,14 +778,12 @@ VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInf
             {
                 try
                 {
-                    using var conn = new System.Data.SqlClient.SqlConnection(SqlConnStr);
-                    conn.Open();
+                    using var conn = LocalDb.OpenConnection();
                     using var cmd = conn.CreateCommand();
                     cmd.CommandText = @"
-                        IF EXISTS (SELECT 1 FROM BConnect_DealerBrands WHERE DealerCode = @Code)
-                            UPDATE BConnect_DealerBrands SET BrandName = @Name, Phone = @Phone WHERE DealerCode = @Code
-                        ELSE
-                            INSERT INTO BConnect_DealerBrands (DealerCode, BrandName, Phone, CreatedAt) VALUES (@Code, @Name, @Phone, @Created)";
+                        INSERT INTO DealerBrands (DealerCode, BrandName, Phone, CreatedAt)
+                        VALUES (@Code, @Name, @Phone, @Created)
+                        ON CONFLICT(DealerCode) DO UPDATE SET BrandName = excluded.BrandName, Phone = excluded.Phone";
                     cmd.Parameters.AddWithValue("@Code", cleanCode);
                     cmd.Parameters.AddWithValue("@Name", cleanName);
                     cmd.Parameters.AddWithValue("@Phone", cleanPhone);
@@ -849,10 +805,9 @@ VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInf
             {
                 try
                 {
-                    using var conn = new System.Data.SqlClient.SqlConnection(SqlConnStr);
-                    conn.Open();
+                    using var conn = LocalDb.OpenConnection();
                     using var cmd = conn.CreateCommand();
-                    cmd.CommandText = "DELETE FROM BConnect_DealerBrands WHERE DealerCode = @Code";
+                    cmd.CommandText = "DELETE FROM DealerBrands WHERE DealerCode = @Code";
                     cmd.Parameters.AddWithValue("@Code", cleanCode);
                     cmd.ExecuteNonQuery();
                 }
@@ -875,9 +830,8 @@ VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInf
 
     public static class ResellerManager
     {
-        private static readonly string DbPath = System.IO.Path.Combine(AppContext.BaseDirectory, "resellers.json");
-        private static readonly string SqlConnStr = Environment.GetEnvironmentVariable("BCONNECT_SQL_CONN")
-            ?? "Server=213.142.159.18;Database=BigusDb;User Id=sa;Password=Bm1453;Encrypt=False;Connection Timeout=8;";
+        private static readonly string DbPath = System.IO.Path.Combine(LocalDb.DataDir, "resellers.json");
+        private static readonly string SqlConnStr = LocalDb.ExternalSqlConnStr;
         private static readonly List<ResellerAccount> Resellers = new();
         private static readonly object Lock = new();
 
@@ -1176,9 +1130,8 @@ END";
 
     public static class ViewerTrialManager
     {
-        private static readonly string DbPath = System.IO.Path.Combine(AppContext.BaseDirectory, "viewer_trials.json");
-        private static readonly string SqlConnStr = Environment.GetEnvironmentVariable("BCONNECT_SQL_CONN")
-            ?? "Server=213.142.159.18;Database=BigusDb;User Id=sa;Password=Bm1453;Encrypt=False;Connection Timeout=8;";
+        private static readonly string DbPath = System.IO.Path.Combine(LocalDb.DataDir, "viewer_trials.json");
+        private static readonly string SqlConnStr = LocalDb.ExternalSqlConnStr;
         private static readonly Dictionary<string, ViewerTrialRecord> Trials = new(StringComparer.OrdinalIgnoreCase);
         private static readonly object Lock = new();
 
@@ -1602,12 +1555,11 @@ END";
         }
 
         private static readonly object HistoryLock = new();
-        private static readonly string HistoryFilePath = System.IO.Path.Combine(AppContext.BaseDirectory, "support_history.json");
+        private static readonly string HistoryFilePath = System.IO.Path.Combine(LocalDb.DataDir, "support_history.json");
 
         private static readonly object LicenseLock = new();
-        private static readonly string LicenseFilePath = System.IO.Path.Combine(AppContext.BaseDirectory, "licenses.json");
-        private static readonly string LicenseSqlConnStr = Environment.GetEnvironmentVariable("BCONNECT_SQL_CONN")
-            ?? "Server=213.142.159.18;Database=BigusDb;User Id=sa;Password=Bm1453;Encrypt=False;Connection Timeout=8;";
+        private static readonly string LicenseFilePath = System.IO.Path.Combine(LocalDb.DataDir, "licenses.json");
+        private static readonly string LicenseSqlConnStr = LocalDb.ExternalSqlConnStr;
 
         private static List<LicenseEntry> LoadLicenses()
         {
@@ -2139,6 +2091,7 @@ END";
             });
 
             var app = builder.Build();
+            LocalDb.EnsureInitialized();
             SqliteManager.Initialize();
 
             var forwardedOptions = new ForwardedHeadersOptions
