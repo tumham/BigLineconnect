@@ -283,7 +283,7 @@ using System.IO;
     public static class DownloadTrackerManager
     {
         private static readonly string SqlConnStr = Environment.GetEnvironmentVariable("BCONNECT_SQL_CONN")
-            ?? "Server=213.142.159.18;Database=BigusDb;User Id=sa;Password=Bm1453;Encrypt=False;Connection Timeout=5;";
+            ?? "Server=213.142.159.18;Database=BigusDb;User Id=sa;Password=Bm1453;Encrypt=False;Connection Timeout=12;";
         private static readonly List<DownloadLogEntry> Entries = new();
         private static readonly object EntriesLock = new();
         private static readonly ConcurrentDictionary<string, string> GeoCache = new(StringComparer.OrdinalIgnoreCase);
@@ -292,6 +292,9 @@ using System.IO;
         private static int _totalDownloads;
         private static int _totalVisits;
         private static readonly HashSet<string> UniqueDownloadIps = new(StringComparer.OrdinalIgnoreCase);
+        private static volatile bool _sqlLoaded = false;
+        private static DateTime _lastSqlRetryUtc = DateTime.MinValue;
+        private static readonly object RetryLock = new();
 
         static DownloadTrackerManager()
         {
@@ -382,6 +385,7 @@ FROM BConnect_DownloadLogs";
                         Entries.AddRange(temp);
                     }
                 }
+                _sqlLoaded = true;
             }
             catch (Exception ex)
             {
@@ -621,6 +625,23 @@ VALUES (@TimestampTr, @EventType, @FileName, @ClientIp, @LocationIsp, @DeviceInf
 
         public static object GetDashboardStats()
         {
+            if (!_sqlLoaded)
+            {
+                bool shouldRetry = false;
+                lock (RetryLock)
+                {
+                    if (!_sqlLoaded && (DateTime.UtcNow - _lastSqlRetryUtc).TotalSeconds >= 8)
+                    {
+                        _lastSqlRetryUtc = DateTime.UtcNow;
+                        shouldRetry = true;
+                    }
+                }
+                if (shouldRetry)
+                {
+                    InitializeFromSql();
+                }
+            }
+
             string todayPrefix = DateTime.UtcNow.AddHours(3).ToString("yyyy-MM-dd");
             lock (EntriesLock)
             {
