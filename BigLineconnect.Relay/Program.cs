@@ -5472,6 +5472,10 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
                 <input type='checkbox' id='dl-hide-bots' checked style='accent-color:#10b981; width:15px; height:15px; cursor:pointer;'>
                 👤 Sadece Gerçek İnsanlar (Bot/Bulut Gizle)
             </label>
+            <label style='display:inline-flex; align-items:center; gap:7px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; padding:9px 14px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; user-select:none;'>
+                <input type='checkbox' id='dl-only-tr' checked style='accent-color:#ef4444; width:15px; height:15px; cursor:pointer;'>
+                🇹🇷 Sadece Türkiye
+            </label>
             <span id='dl-human-summary' style='font-size:12px; color:#94a3b8; font-weight:600;'></span>
         </div>
         <div style='overflow-x: auto; max-height: 360px; overflow-y: auto;'>
@@ -5894,11 +5898,22 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
             return false;
         }
 
+        function isTurkeyRow(d) {
+            const loc = (d.LocationIsp || '').toLowerCase();
+            return loc.includes('türkiye') || loc.includes('turkiye') || loc.includes('turkey') ||
+                   loc.includes('🇹🇷') || loc.includes('turk telekom') || loc.includes('superonline') ||
+                   loc.includes('turkcell') || loc.includes('vodafone') || loc.includes('turknet') ||
+                   loc.includes('turksat') || loc.includes('ttnet') || loc.includes('millenicom') ||
+                   loc.includes('d-smart') || loc.includes('kablonet');
+        }
+
         function renderDownloads() {
             const filterType = document.getElementById('dl-filter-type').value;
             const searchText = document.getElementById('dl-search-input').value.toLowerCase();
             const hideBotsEl = document.getElementById('dl-hide-bots');
             const hideBots = hideBotsEl ? hideBotsEl.checked : false;
+            const onlyTrEl = document.getElementById('dl-only-tr');
+            const onlyTr = onlyTrEl ? onlyTrEl.checked : false;
             const tbody = document.querySelector('#downloads-table tbody');
 
             let filtered = downloadsData;
@@ -5919,14 +5934,19 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
             }
 
             const botCount = filtered.filter(isCloudOrBotRow).length;
-            const humanCount = filtered.length - botCount;
+            const humanRows = filtered.filter(d => !isCloudOrBotRow(d));
+            const trCount = humanRows.filter(isTurkeyRow).length;
+            const foreignCount = humanRows.length - trCount;
             const sumEl = document.getElementById('dl-human-summary');
             if (sumEl) {
-                sumEl.innerHTML = '👤 Gerçek: <b style=\'color:#34d399;\'>' + humanCount + '</b> &nbsp;|&nbsp; 🤖 Bot/Bulut: <b style=\'color:#f59e0b;\'>' + botCount + '</b>';
+                sumEl.innerHTML = '🇹🇷 TR: <b style=\'color:#34d399;\'>' + trCount + '</b> &nbsp;|&nbsp; 🌍 Yabancı: <b style=\'color:#38bdf8;\'>' + foreignCount + '</b> &nbsp;|&nbsp; 🤖 Bot/Bulut: <b style=\'color:#f59e0b;\'>' + botCount + '</b>';
             }
 
             if (hideBots) {
                 filtered = filtered.filter(d => !isCloudOrBotRow(d));
+            }
+            if (onlyTr) {
+                filtered = filtered.filter(isTurkeyRow);
             }
 
             if (filtered.length === 0) {
@@ -6029,6 +6049,8 @@ td{{padding:10px 12px;border-bottom:1px solid #e2e8f0;vertical-align:top;}}
         document.getElementById('dl-filter-type').addEventListener('change', renderDownloads);
         const dlHideBotsChk = document.getElementById('dl-hide-bots');
         if (dlHideBotsChk) dlHideBotsChk.addEventListener('change', renderDownloads);
+        const dlOnlyTrChk = document.getElementById('dl-only-tr');
+        if (dlOnlyTrChk) dlOnlyTrChk.addEventListener('change', renderDownloads);
         document.getElementById('search-input').addEventListener('input', renderLogs);
         document.getElementById('filter-type').addEventListener('change', renderLogs);
 
