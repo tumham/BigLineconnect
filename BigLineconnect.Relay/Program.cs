@@ -2143,7 +2143,7 @@ END";
                     {
                         DownloadTrackerManager.TrackHttpEvent(ctx, "PAGE_VISIT", "📱 Mobil Cep Konsolu");
                         ctx.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0";
-                        ctx.Response.Redirect("/mobil?v=3950", false);
+                        ctx.Response.Redirect("/mobil?v=3951", false);
                         return;
                     }
                     DownloadTrackerManager.TrackHttpEvent(ctx, "PAGE_VISIT", "Ana Sayfa");
