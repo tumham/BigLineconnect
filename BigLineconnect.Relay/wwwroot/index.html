@@ -471,7 +471,7 @@
 
         <!-- Remote screen rendering canvas container (Only contains canvas & img, zoomed independently) -->
         <div class="canvas-container" id="canvas-container" style="touch-action: none; position: relative; overflow: hidden; box-sizing: border-box; padding-bottom: 72px;">
-            <canvas id="screen-canvas" style="width: auto; height: auto; margin: auto; cursor: default; display: block; user-select: none; image-rendering: -webkit-optimize-contrast; image-rendering: high-quality; -webkit-font-smoothing: antialiased;"></canvas>
+            <canvas id="screen-canvas" style="width: auto; height: auto; margin: auto; cursor: default; display: block; user-select: none; image-rendering: auto; -webkit-font-smoothing: antialiased;"></canvas>
             <img id="screen-img" style="width: auto; height: auto; margin: auto; display: none;">
         </div>
 
@@ -1537,7 +1537,7 @@
                 console.log('[B-Connect] WS Connected!');
                 isConnecting = false;
                 try {
-                    ws.send(JSON.stringify({ type: 'set_quality', quality: 75, maxDim: 0 }));
+                    ws.send(JSON.stringify({ type: 'set_quality', quality: 95, maxDim: 0 }));
                 } catch(e) {}
                 if (pingInterval) clearInterval(pingInterval);
                 pingInterval = setInterval(function() {
@@ -1633,7 +1633,7 @@
                         if (typeof showToast === 'function') showToast('✅ Erişim Onaylandı! Masaüstü açılıyor...', 'success');
                         try { ws.send('CLIENT:WEB'); ws.send('START_STREAM'); ws.send('KEYFRAME_REQ'); } catch(e) {}
                         try {
-                            ws.send(JSON.stringify({ type: 'set_quality', quality: 75, maxDim: 0 }));
+                            ws.send(JSON.stringify({ type: 'set_quality', quality: 95, maxDim: 0 }));
                         } catch(e) {}
                         if (window.currentSessionTrialType === 'GRACE_PERIOD' && typeof window.startFreeSessionTimer === 'function') {
                             window.startFreeSessionTimer(window.currentSessionMaxSec > 0 ? window.currentSessionMaxSec : 300);
